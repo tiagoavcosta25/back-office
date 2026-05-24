@@ -1,5 +1,9 @@
 # back-office
 
+## Documentacao
+
+A documentacao tecnica esta organizada em [docs/README.md](docs/README.md).
+
 ## Base de dados local
 
 Este repositório usa Postgres para desenvolvimento local.
@@ -33,7 +37,7 @@ O Docker Compose também sobe o pgAdmin, uma UI web para gerir e consultar a bas
 Abre:
 
 ```txt
-http://localhost:8080
+http://localhost:3000
 ```
 
 Login no pgAdmin:
@@ -112,6 +116,43 @@ Depois corre o backend:
 ```sh
 cd backend
 mvn spring-boot:run
+```
+
+Por defeito, o Spring Boot corre na porta `8080`, porque não existe `server.port` definido em `backend/src/main/resources/application.properties`.
+
+URL base da API:
+
+```txt
+http://localhost:8080
+```
+
+### Swagger / OpenAPI
+
+O backend tem Swagger UI através de `springdoc-openapi`.
+
+Depois de correr o backend, abre:
+
+```txt
+http://localhost:8080/swagger-ui.html
+```
+
+O documento OpenAPI em JSON fica disponível em:
+
+```txt
+http://localhost:8080/v3/api-docs
+```
+
+Se a porta `8080` estiver ocupada, define outra porta em `backend/src/main/resources/application.properties`:
+
+```properties
+server.port=8081
+```
+
+Nesse caso, os URLs passam a ser:
+
+```txt
+http://localhost:8081/swagger-ui.html
+http://localhost:8081/v3/api-docs
 ```
 
 Ou corre os testes:
