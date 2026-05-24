@@ -1,4 +1,5 @@
 import { env } from '../config/env';
+import type { components } from './client/schema';
 
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -8,11 +9,13 @@ type RequestOptions = {
 
 export class ApiError extends Error {
   readonly status: number;
+  readonly body?: components['schemas']['ApiError'];
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, body?: components['schemas']['ApiError']) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -25,7 +28,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   });
 
   if (!response.ok) {
-    throw new ApiError(response.status, await readErrorMessage(response));
+    throw await readApiError(response);
   }
 
   if (response.status === 204) {
@@ -35,13 +38,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   return response.json() as Promise<T>;
 }
 
-async function readErrorMessage(response: Response): Promise<string> {
+async function readApiError(response: Response): Promise<ApiError> {
   const fallback = `Request failed with status ${response.status}`;
 
   try {
-    const body = (await response.json()) as { message?: string; detail?: string; error?: string };
-    return body.message ?? body.detail ?? body.error ?? fallback;
+    const body = (await response.json()) as components['schemas']['ApiError'];
+    return new ApiError(response.status, body.message ?? body.error ?? fallback, body);
   } catch {
-    return fallback;
+    return new ApiError(response.status, fallback);
   }
 }
