@@ -100,7 +100,7 @@ class UserControllerTest {
         when(userService.getById(id)).thenReturn(user);
         when(userMapper.toResponse(user)).thenReturn(response);
 
-        mockMvc.perform(get("/users/id/{id}", id)
+        mockMvc.perform(get("/users/{id}", id)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id.toString()))

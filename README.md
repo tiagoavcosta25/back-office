@@ -128,7 +128,32 @@ URL base da API:
 http://localhost:8080/api
 ```
 
-### Swagger / OpenAPI
+## Frontend React
+
+O frontend está em `frontend/` e consome a API Spring Boot através de `/api`.
+
+Depois de correr o backend, instala as dependências e arranca o servidor Vite:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+URL local do frontend:
+
+```txt
+http://localhost:5173
+```
+
+Para regenerar tipos TypeScript a partir do OpenAPI do backend:
+
+```sh
+cd frontend
+npm run generate:api
+```
+
+## Swagger / OpenAPI
 
 O backend tem Swagger UI através de `springdoc-openapi`.
 

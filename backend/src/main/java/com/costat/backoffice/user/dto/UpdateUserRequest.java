@@ -12,10 +12,6 @@ public record UpdateUserRequest(
         @NotBlank
         @Email
         @Size(max = 255)
-        String email,
-
-        @NotBlank
-        @Size(max = 20)
-        String phoneNumber
+        String email
 ) {
 }

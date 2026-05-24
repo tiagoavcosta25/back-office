@@ -157,7 +157,7 @@ class UserServiceTest {
     void updateUserAppliesChangesOnManagedEntity() {
         UUID id = UUID.randomUUID();
         User user = newUser("Alice", "alice@example.com");
-        UpdateUserRequest request = new UpdateUserRequest("Alice Updated", "alice.updated@example.com", "123456789");
+        UpdateUserRequest request = new UpdateUserRequest("Alice Updated", "alice.updated@example.com");
 
         when(userRepository.findById(id)).thenReturn(Optional.of(user));
         when(userRepository.findByEmail("alice.updated@example.com")).thenReturn(Optional.empty());

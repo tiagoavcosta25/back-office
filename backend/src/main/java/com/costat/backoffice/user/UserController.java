@@ -37,7 +37,7 @@ public class UserController {
                 .map(userMapper::toResponse);
     }
 
-    @GetMapping("/id/{id}")
+    @GetMapping("/{id}")
     public UserResponse getById(@PathVariable UUID id) {
         User user = userService.getById(id);
 
