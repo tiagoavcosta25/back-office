@@ -4,6 +4,44 @@
 
 A documentacao tecnica esta organizada em [docs/README.md](docs/README.md).
 
+## Correr a app localmente
+
+Requisitos:
+
+- Docker
+- Docker Compose v2 (`docker compose`)
+- Java 21
+- Maven
+- Node.js
+
+Na raiz do repositório, sobe a base de dados e o pgAdmin:
+
+```sh
+./scripts/db-bootstrap.sh
+```
+
+Noutro terminal, arranca o backend. O Flyway aplica automaticamente as migrations ao arrancar:
+
+```sh
+cd backend
+mvn spring-boot:run
+```
+
+Noutro terminal, arranca o frontend:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+URLs locais:
+
+- Frontend: `http://localhost:5173`
+- API: `http://localhost:8080/api`
+- Swagger UI: `http://localhost:8080/api/swagger-ui.html`
+- pgAdmin: `http://localhost:3000`
+
 ## Base de dados local
 
 Este repositório usa Postgres para desenvolvimento local.
@@ -22,7 +60,7 @@ Este repositório usa Postgres para desenvolvimento local.
 ./scripts/db-bootstrap.sh
 ```
 
-O script sobe os containers locais de Postgres e pgAdmin, espera até a base estar pronta e aplica o schema inicial de `db/init/001_initial_schema.sql`.
+O script sobe os containers locais de Postgres e pgAdmin e espera até a base estar pronta. O schema é criado e atualizado pelo Flyway quando o backend arranca.
 
 Connection string local:
 
@@ -99,6 +137,8 @@ Para recriar a base do zero, apagando também os dados locais:
 ```sh
 docker compose down -v
 ./scripts/db-bootstrap.sh
+cd backend
+mvn spring-boot:run
 ```
 
 ## Backend Spring Boot
@@ -117,6 +157,8 @@ Depois corre o backend:
 cd backend
 mvn spring-boot:run
 ```
+
+Ao arrancar, o backend aplica as migrations Flyway em `backend/src/main/resources/db/migration`.
 
 Por defeito, o Spring Boot corre na porta `8080`, porque não existe `server.port` definido em `backend/src/main/resources/application.properties`.
 

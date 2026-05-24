@@ -13,9 +13,6 @@ O repositório deve manter uma separação simples entre infraestrutura local, s
 ```txt
 back-office/
   docker-compose.yml
-  db/
-    init/
-      001_initial_schema.sql
   schema/
     database-schema.dbml
   docs/
@@ -123,23 +120,17 @@ Maven é uma escolha conservadora e simples para começar. Gradle também serve,
 
 ## Gestão do schema
 
-Hoje o schema inicial está em:
-
-```txt
-db/init/001_initial_schema.sql
-```
-
-Quando o backend Spring Boot for criado, o ideal é mover a gestão do schema para Flyway:
+A gestão do schema deve ficar no Flyway:
 
 ```txt
 backend/src/main/resources/db/migration/V1__initial_schema.sql
 ```
 
-A partir daí:
+Assim:
 
 - Flyway passa a criar e atualizar o schema.
 - O Docker Compose continua responsável por subir Postgres e pgAdmin.
-- O script de bootstrap deixa de precisar aplicar o SQL diretamente, ou passa a ter esse passo apenas como alternativa para desenvolvimento sem backend.
+- O script de bootstrap não aplica SQL diretamente.
 
 ## Fluxo local esperado
 

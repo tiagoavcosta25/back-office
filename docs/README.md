@@ -34,3 +34,4 @@ Indice principal da documentacao do projeto.
 - [DBML syntax](database/dbml-syntax.md): sintaxe DBML usada no schema.
 - [Relational practices](database/relational-practices.md): normalizacao, constraints, transacoes, locks, indices e tipos de dados.
 - [Views and dashboards](database/views-and-dashboards.md): SQL com joins, JPA/JPQL, views e materialized views.
+- [Flyway](database/flyway.md): migracoes versionadas de base de dados, configuracao Spring Boot e fluxo de uso.
