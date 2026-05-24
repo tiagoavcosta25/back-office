@@ -1,0 +1,38 @@
+https://dbdiagram.io/d
+
+Table users {
+  id uuid [pk]
+  name varchar(255) [not null]
+  email varchar(255) [unique, not null]
+  phone_number varchar(20) [unique, not null]
+  password_hash varchar(255) [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table products {
+  id uuid [pk]
+  name varchar(255)
+  sku varchar(100) [unique]
+  description text
+  price decimal(10,2)
+  stock_quantity int
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table license {
+  id uuid [pk]
+  license_key uuid [not null]
+  created_at timestamp [not null]
+  valid_
+}
+
+Table users_products {
+  user_id uuid [pk, not null]
+  product_id uuid [pk, not null]
+  created_at timestamp [not null]
+}
+
+Ref: users_products.user_id > users.id
+Ref: users_products.product_id > products.id
