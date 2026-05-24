@@ -1,4 +1,4 @@
-package com.costat.backoffice.common;
+package com.costat.backoffice.common.exceptions;
 
 public class DuplicateResourceException extends RuntimeException {
     public DuplicateResourceException(String message) {

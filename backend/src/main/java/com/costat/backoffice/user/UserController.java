@@ -5,9 +5,10 @@ import com.costat.backoffice.user.dto.UpdateUserRequest;
 import com.costat.backoffice.user.dto.UserResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -31,16 +32,21 @@ public class UserController {
     }
 
     @GetMapping
-    public List<UserResponse> findAll() {
-        return userService.findAll()
-                .stream()
-                .map(userMapper::toResponse)
-                .toList();
+    public Page<UserResponse> findAll(Pageable pageable) {
+        return userService.findAll(pageable)
+                .map(userMapper::toResponse);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/id/{id}")
     public UserResponse getById(@PathVariable UUID id) {
         User user = userService.getById(id);
+
+        return userMapper.toResponse(user);
+    }
+
+    @GetMapping("/email/{email}")
+    public UserResponse getByEmail(@PathVariable String email) {
+        User user = userService.getByEmail(email);
 
         return userMapper.toResponse(user);
     }

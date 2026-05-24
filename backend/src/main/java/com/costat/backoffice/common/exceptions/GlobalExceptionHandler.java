@@ -1,5 +1,6 @@
-package com.costat.backoffice.common;
+package com.costat.backoffice.common.exceptions;
 
+import com.costat.backoffice.common.ApiError;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;

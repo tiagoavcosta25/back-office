@@ -1,38 +1,35 @@
 package com.costat.backoffice.user;
 
-import com.costat.backoffice.common.DuplicateResourceException;
 import com.costat.backoffice.common.PasswordHasher;
-import com.costat.backoffice.common.ResourceNotFoundException;
+import com.costat.backoffice.common.exceptions.DuplicateResourceException;
+import com.costat.backoffice.common.exceptions.ResourceNotFoundException;
 import com.costat.backoffice.user.dto.CreateUserRequest;
 import com.costat.backoffice.user.dto.UpdateUserRequest;
-import com.sun.jdi.request.DuplicateRequestException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.UUID;
 
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
-    private final UserMapper userMapper;
     private final PasswordHasher passwordHasher;
 
     public UserService(
             UserRepository userRepository,
-            UserMapper userMapper,
             PasswordHasher passwordHasher
     ) {
         this.userRepository = userRepository;
-        this.userMapper = userMapper;
         this.passwordHasher = passwordHasher;
     }
 
     @Transactional
     public User createUser(CreateUserRequest request) {
         if (userRepository.existsByEmail(request.email())) {
-            throw new DuplicateRequestException("Email already exists");
+            throw new DuplicateResourceException("Email already exists");
         }
 
         String passwordHash = passwordHasher.hash(request.password());
@@ -47,15 +44,21 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    @Transactional
-    public List<User> findAll() {
-        return userRepository.findAll();
+    @Transactional(readOnly = true)
+    public Page<User> findAll(Pageable pageable) {
+        return userRepository.findAll(pageable);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public User getById(UUID id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User with id " + id + " not found!"));
+    }
+
+    @Transactional(readOnly = true)
+    public User getByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User with email " + email + "not found!"));
     }
 
     @Transactional

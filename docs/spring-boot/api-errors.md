@@ -68,6 +68,8 @@ backend/src/main/java/com/costat/backoffice/common/GlobalExceptionHandler.java
 ```java
 package com.costat.backoffice.common;
 
+import com.costat.backoffice.common.exceptions.DuplicateResourceException;
+import com.costat.backoffice.common.exceptions.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;

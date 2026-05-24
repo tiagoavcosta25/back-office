@@ -1,4 +1,4 @@
-package com.costat.backoffice.common;
+package com.costat.backoffice.common.swagger;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;

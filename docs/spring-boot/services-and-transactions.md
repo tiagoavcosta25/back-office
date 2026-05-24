@@ -13,8 +13,8 @@ backend/src/main/java/com/costat/backoffice/user/UserService.java
 ```java
 package com.costat.backoffice.user;
 
-import com.costat.backoffice.common.DuplicateResourceException;
-import com.costat.backoffice.common.ResourceNotFoundException;
+import com.costat.backoffice.common.exceptions.DuplicateResourceException;
+import com.costat.backoffice.common.exceptions.ResourceNotFoundException;
 import com.costat.backoffice.user.dto.CreateUserRequest;
 import com.costat.backoffice.user.dto.UpdateUserRequest;
 import org.springframework.stereotype.Service;
@@ -64,8 +64,8 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public List<User> findAll() {
-        return userRepository.findAll();
+    public Page<User> findAll(Pageable pageable) {
+        return userRepository.findAll(pageable);
     }
 
     @Transactional(readOnly = true)
