@@ -6,6 +6,21 @@ Para este projeto, faz mais sentido organizar por dominio:
 
 ```txt
 backend/src/main/java/com/costat/backoffice/
+  auth/
+    SessionAuthFilter.java
+    SessionCookieFactory.java
+
+  session/
+    Session.java
+    SessionState.java
+    SessionRepository.java
+    SessionService.java
+    SessionController.java
+    SessionMapper.java
+    dto/
+      LoginRequest.java
+      SessionResponse.java
+
   user/
     User.java
     UserType.java
@@ -20,12 +35,19 @@ backend/src/main/java/com/costat/backoffice/
 
   common/
     ApiError.java
-    GlobalExceptionHandler.java
-    ResourceNotFoundException.java
-    DuplicateResourceException.java
+    PasswordHasher.java
+    exceptions/
+      BadCredentialsException.java
+      InvalidSessionException.java
+      ResourceNotFoundException.java
+      DuplicateResourceException.java
+      GlobalExceptionHandler.java
 ```
 
 Isto significa que tudo o que pertence a `user` fica junto.
+O mesmo principio aplica-se a `session`: a entity, repository, service, controller, mapper e DTOs ficam no modulo de sessao.
+
+`auth/` e a excecao pequena para infraestrutura de autenticacao HTTP transversal. Um filtro que protege todos os endpoints ou uma factory que cria cookies de autenticacao nao pertencem apenas ao recurso `session`; pertencem ao mecanismo de auth da aplicacao.
 
 Evita esta estrutura global para ja:
 
@@ -51,6 +73,8 @@ Cada peca deve ter uma responsabilidade clara:
 - `Mapper`: converte entre entities e DTOs.
 - `Exception`: representa erros de negocio ou de API.
 - `GlobalExceptionHandler`: transforma exceptions em respostas HTTP consistentes.
+- `Auth Filter`: valida requests protegidos antes de chegarem aos controllers.
+- `Cookie Factory`: centraliza criacao, limpeza e leitura de cookies de autenticacao.
 
 ## Model vs Entity
 
@@ -91,6 +115,21 @@ O controller nao deve conter regras como "email ja existe" ou "como criar passwo
 backend/src/main/java/com/costat/backoffice/
   BackOfficeApplication.java
 
+  auth/
+    SessionAuthFilter.java
+    SessionCookieFactory.java
+
+  session/
+    Session.java
+    SessionState.java
+    SessionRepository.java
+    SessionService.java
+    SessionController.java
+    SessionMapper.java
+    dto/
+      LoginRequest.java
+      SessionResponse.java
+
   user/
     User.java
     UserType.java
@@ -107,9 +146,13 @@ backend/src/main/java/com/costat/backoffice/
 
   common/
     ApiError.java
-    DuplicateResourceException.java
-    ResourceNotFoundException.java
-    GlobalExceptionHandler.java
+    PasswordHasher.java
+    exceptions/
+      BadCredentialsException.java
+      InvalidSessionException.java
+      DuplicateResourceException.java
+      ResourceNotFoundException.java
+      GlobalExceptionHandler.java
 ```
 
 Depois podes repetir a mesma ideia nos outros dominios:
@@ -153,3 +196,5 @@ license/
 - `passwordHash` nunca deve sair na response.
 - `@Transactional` deve ficar preferencialmente no service.
 - Nao cries packages globais por camada enquanto a app ainda e pequena.
+- Coloca filtros e cookies de autenticacao em `auth/` quando protegem varios modulos.
+- Mantem `session/` focado na sessao persistida e nas suas regras de negocio.

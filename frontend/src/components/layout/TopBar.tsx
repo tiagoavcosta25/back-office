@@ -1,6 +1,9 @@
 import MenuIcon from '@mui/icons-material/Menu';
+import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import { AppBar, Box, IconButton, Toolbar, Typography } from '@mui/material';
-import { useRouterState } from '@tanstack/react-router';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate, useRouterState } from '@tanstack/react-router';
+import { authQueryKeys, logout } from '../../features/auth/auth.api';
 
 type TopBarProps = {
   sidebarWidth: number;
@@ -19,6 +22,15 @@ const titleByPath = [
 export function TopBar({ sidebarWidth }: TopBarProps) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const title = titleByPath.find((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))?.title ?? 'Back Office';
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const logoutMutation = useMutation({
+    mutationFn: logout,
+    onSettled: async () => {
+      queryClient.removeQueries({ queryKey: authQueryKeys.currentSession });
+      await navigate({ to: '/login' });
+    },
+  });
 
   return (
     <AppBar
@@ -41,6 +53,13 @@ export function TopBar({ sidebarWidth }: TopBarProps) {
         <Box sx={{ display: { xs: 'none', sm: 'block' }, color: 'text.secondary', fontSize: 14 }}>
           Admin
         </Box>
+        <IconButton
+          aria-label="Sign out"
+          disabled={logoutMutation.isPending}
+          onClick={() => logoutMutation.mutate()}
+        >
+          <LogoutOutlinedIcon />
+        </IconButton>
       </Toolbar>
     </AppBar>
   );

@@ -19,15 +19,40 @@ Table users {
 - `[not null]`: campo obrigatório
 - `[default: value]`: define um valor por omissão, mas não implica `not null`
 
-## Tipos de Dados Comuns
+## Tipos de Dados do Schema
+
+Tipos usados neste projeto no DBML e/ou na migração SQL:
 
 - `uuid`: identificador global único; bom para chaves primárias e IDs difíceis de adivinhar.
 - `int`: número inteiro pequeno ou médio.
 - `bigint`: número inteiro maior, para valores que podem crescer muito.
-- `varchar(255)`: texto curto com limite de 255 caracteres.
+- `number`: tipo genérico usado atualmente em `sessions.ttl` no DBML; se a intenção for um inteiro, `int` ou `bigint` é mais explícito.
+- `varchar(n)`: texto curto com limite fixo, como `varchar(255)` ou `varchar(3)`.
 - `text`: texto livre, sem um limite curto fixo.
 - `timestamp`: data e hora.
-- `decimal(10,2)`: número decimal com precisão fixa; por exemplo, dinheiro, com 10 dígitos no total e 2 casas decimais.
+- `decimal(p,s)` e `numeric(p,s)`: número decimal com precisão fixa; `p` é o total de dígitos, decimais inclusive, e `s` é o número de casas decimais.
+
+Exemplo:
+
+- `decimal(10,2)` aceita valores como `12345678.90`
+- `decimal(10,2)` não aceita `123456789.01`, porque isso já passa de 10 dígitos no total
+
+## Tipos Enum
+
+Neste schema, os enums também funcionam como tipos de coluna:
+
+- `user_type`
+- `order_state`
+- `license_state`
+
+Exemplo:
+
+```dbml
+Table users {
+  id uuid [pk]
+  user_type user_type [not null]
+}
+```
 
 ## Relações
 

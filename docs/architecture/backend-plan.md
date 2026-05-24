@@ -29,6 +29,17 @@ Dentro do backend, a estrutura deve seguir módulos de domínio, porque o schema
 backend/src/main/java/com/costat/backoffice/
   BackOfficeApplication.java
 
+  auth/
+    SessionAuthFilter.java
+    SessionCookieFactory.java
+
+  session/
+    Session.java
+    SessionRepository.java
+    SessionService.java
+    SessionController.java
+    dto/
+
   user/
     User.java
     UserType.java
@@ -81,6 +92,8 @@ backend/src/main/java/com/costat/backoffice/
 Responsabilidades por módulo:
 
 - `user`: gere utilizadores, tipos `ADMIN`/`CLIENT`, dados de contacto e, mais tarde, autenticação/autorização.
+- `auth`: contem infraestrutura transversal de autenticacao HTTP, como filtros e cookies; pode depender de `session`, mas os modulos de dominio nao devem depender de filtros HTTP.
+- `session`: gere sessoes persistidas, validacao de sessao, expiracao e logout.
 - `product`: gere o catálogo de produtos, descrição, preço atual e moeda.
 - `pricing`: regista alterações de preço dos produtos e deve ser usado pelo `ProductService` quando o preço muda.
 - `order`: cria encomendas para um utilizador e produto, guarda o snapshot de preço/moeda no momento da compra e gere os estados `CREATED`, `COMPLETED`, `CANCELED` e `REFUNDED`.

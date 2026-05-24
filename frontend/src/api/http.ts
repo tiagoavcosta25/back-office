@@ -7,6 +7,8 @@ type RequestOptions = {
   signal?: AbortSignal;
 };
 
+export const AUTH_UNAUTHORIZED_EVENT = 'backoffice:unauthorized';
+
 export class ApiError extends Error {
   readonly status: number;
   readonly body?: components['schemas']['ApiError'];
@@ -24,10 +26,15 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     method: options.method ?? 'GET',
     headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
     body: options.body ? JSON.stringify(options.body) : undefined,
+    credentials: 'include',
     signal: options.signal,
   });
 
   if (!response.ok) {
+    if (response.status === 401) {
+      window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+    }
+
     throw await readApiError(response);
   }
 

@@ -8,6 +8,14 @@ $$;
 
 DO $$
 BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'session_state') THEN
+    CREATE TYPE session_state AS ENUM ('ACTIVE', 'EXPIRED');
+  END IF;
+END;
+$$;
+
+DO $$
+BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'order_state') THEN
     CREATE TYPE order_state AS ENUM ('CREATED', 'CANCELED', 'REFUNDED', 'COMPLETED');
   END IF;
@@ -32,6 +40,17 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS sessions (
+  id UUID PRIMARY KEY,
+  user_id UUID NOT NULL,
+  ttl int NOT NULL,
+  state session_state NOT NULL,
+  created_at TIMESTAMP NOT NULL,
+  updated_at TIMESTAMP NOT NULL,
+  CONSTRAINT sessions_user_id_fkey
+    FOREIGN KEY (user_id) REFERENCES users (id)
+);
+
 CREATE TABLE IF NOT EXISTS products (
   id UUID PRIMARY KEY,
   name VARCHAR(255) NOT NULL,
@@ -45,10 +64,10 @@ CREATE TABLE IF NOT EXISTS products (
 CREATE TABLE IF NOT EXISTS products_price_history (
   id UUID PRIMARY KEY,
   product_id UUID NOT NULL,
+  updated_by UUID NOT NULL,
   old_price NUMERIC(10, 2) NOT NULL,
   new_price NUMERIC(10, 2) NOT NULL,
   created_at TIMESTAMP NOT NULL,
-  updated_by UUID NOT NULL,
   CONSTRAINT products_price_history_product_id_fkey
     FOREIGN KEY (product_id) REFERENCES products (id),
   CONSTRAINT products_price_history_updated_by_fkey
@@ -83,6 +102,9 @@ CREATE TABLE IF NOT EXISTS licenses (
 
 CREATE INDEX IF NOT EXISTS idx_products_price_history_product_id
   ON products_price_history (product_id);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_user_id
+  ON sessions (user_id);
 
 CREATE INDEX IF NOT EXISTS idx_products_price_history_updated_by
   ON products_price_history (updated_by);

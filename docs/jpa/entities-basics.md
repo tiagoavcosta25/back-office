@@ -311,6 +311,18 @@ private OrderState state;
 private LicenseState state;
 ```
 
+## Validação
+
+Para validar campos por tipo, consulta [Annotations de validação](../spring-boot/validation-annotations.md).
+
+Regra prática:
+
+- `@NotNull` para campos obrigatórios como `UUID`, enums e números referenciais;
+- `@NotBlank` e `@Size` para `String`;
+- `@Min`, `@Max`, `@Positive` e `@PositiveOrZero` para inteiros;
+- `@DecimalMin`, `@DecimalMax` e `@Digits` para `BigDecimal`;
+- `@Past`, `@Future`, `@PastOrPresent` e `@FutureOrPresent` para datas.
+
 ## Repository
 
 O repository deve ser uma interface, não uma classe:
@@ -330,4 +342,3 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByPhoneNumber(String phoneNumber);
 }
 ```
-

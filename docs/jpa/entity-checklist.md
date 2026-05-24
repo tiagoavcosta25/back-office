@@ -20,5 +20,5 @@
 18. Usar `@Transient` apenas para campos que existem em memória e não devem ir para a base de dados.
 19. Considerar `@MappedSuperclass` só quando houver repetição real de campos comuns.
 20. Considerar `@Convert` quando um campo simples da base de dados deve ser representado por um tipo Java mais forte.
-21. Criar o repository como interface que estende `JpaRepository`.
-
+21. Usar anotações de validação quando o campo precisar de proteção adicional: ver [Annotations de validação](../spring-boot/validation-annotations.md).
+22. Criar o repository como interface que estende `JpaRepository`.

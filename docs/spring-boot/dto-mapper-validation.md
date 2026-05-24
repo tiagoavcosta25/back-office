@@ -2,6 +2,8 @@
 
 DTO significa Data Transfer Object.
 
+As annotations de validação mais usadas neste projeto estão em [Annotations de validação](validation-annotations.md).
+
 Usa DTOs para nao expor diretamente as entities na API. Isto permite:
 
 - esconder campos sensiveis, como `passwordHash`;

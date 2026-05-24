@@ -1,27 +1,32 @@
 import { createRootRoute, createRoute, createRouter, Navigate, Outlet } from '@tanstack/react-router';
+import { Alert, Box, CircularProgress } from '@mui/material';
 import { AppLayout } from '../components/layout/AppLayout';
 import { PlaceholderPage } from '../components/layout/PlaceholderPage';
+import { LoginPage } from '../features/auth/LoginPage';
+import { isUnauthorized, useCurrentSession } from '../features/auth/auth.hooks';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { UserDetailsPage } from '../features/users/UserDetailsPage';
 import { UserFormPage } from '../features/users/UserFormPage';
 import { UsersPage, usersSearchSchema } from '../features/users/UsersPage';
 
 const rootRoute = createRootRoute({
-  component: () => (
-    <AppLayout>
-      <Outlet />
-    </AppLayout>
-  ),
+  component: () => <Outlet />,
+});
+
+const authenticatedRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'authenticated',
+  component: AuthenticatedLayout,
 });
 
 const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => authenticatedRoute,
   path: '/',
   component: () => <Navigate to="/users" />,
 });
 
 const dashboardRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => authenticatedRoute,
   path: '/dashboard',
   component: DashboardPage,
 });
@@ -29,63 +34,65 @@ const dashboardRoute = createRoute({
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login',
-  component: () => <PlaceholderPage title="Login" />,
+  component: LoginPage,
 });
 
 const productsRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => authenticatedRoute,
   path: '/products',
   component: () => <PlaceholderPage title="Products" />,
 });
 
 const ordersRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => authenticatedRoute,
   path: '/orders',
   component: () => <PlaceholderPage title="Orders" />,
 });
 
 const licensesRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => authenticatedRoute,
   path: '/licenses',
   component: () => <PlaceholderPage title="Licenses" />,
 });
 
 const usersRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => authenticatedRoute,
   path: '/users',
   validateSearch: usersSearchSchema,
   component: UsersPage,
 });
 
 const newUserRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => authenticatedRoute,
   path: '/users/new',
   component: () => <UserFormPage mode="create" />,
 });
 
 const userDetailsRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => authenticatedRoute,
   path: '/users/$userId',
   component: UserDetailsPage,
 });
 
 const editUserRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => authenticatedRoute,
   path: '/users/$userId/edit',
   component: () => <UserFormPage mode="edit" />,
 });
 
 const routeTree = rootRoute.addChildren([
-  indexRoute,
   loginRoute,
-  dashboardRoute,
-  productsRoute,
-  ordersRoute,
-  licensesRoute,
-  usersRoute,
-  newUserRoute,
-  userDetailsRoute,
-  editUserRoute,
+  authenticatedRoute.addChildren([
+    indexRoute,
+    dashboardRoute,
+    productsRoute,
+    ordersRoute,
+    licensesRoute,
+    usersRoute,
+    newUserRoute,
+    userDetailsRoute,
+    editUserRoute,
+  ]),
 ]);
 
 export const router = createRouter({ routeTree });
@@ -94,4 +101,38 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router;
   }
+}
+
+function AuthenticatedLayout() {
+  const currentSession = useCurrentSession();
+
+  if (currentSession.isLoading) {
+    return (
+      <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
+        <CircularProgress aria-label="Loading session" />
+      </Box>
+    );
+  }
+
+  if (currentSession.isError) {
+    if (isUnauthorized(currentSession.error)) {
+      return <Navigate to="/login" />;
+    }
+
+    return (
+      <AppLayout>
+        <Alert severity="error">{currentSession.error.message}</Alert>
+      </AppLayout>
+    );
+  }
+
+  if (!currentSession.data) {
+    return <Navigate to="/login" />;
+  }
+
+  return (
+    <AppLayout>
+      <Outlet />
+    </AppLayout>
+  );
 }

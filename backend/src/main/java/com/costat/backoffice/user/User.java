@@ -9,7 +9,6 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "users")
-
 public class User {
 
     @Id
@@ -92,6 +91,10 @@ public class User {
 
     public String getEmail() {
         return email;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
     }
 
     public LocalDateTime getCreatedAt() {

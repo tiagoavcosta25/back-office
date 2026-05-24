@@ -10,6 +10,19 @@ Table users {
   updated_at timestamp
 }
 
+Table sessions {
+  id uuid [pk]
+  user_id uuid [not null]
+  ttl int [not null]
+  state session_state [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+
+  Indexes {
+    (user_id) [name: 'idx_sessions_user_id']
+  }
+}
+
 Table products {
   id uuid [pk]
   name varchar(255) [not null]
@@ -23,10 +36,15 @@ Table products {
 Table products_price_history {
   id uuid [pk]
   product_id uuid [not null]
+  updated_by uuid [not null]
   old_price decimal(10,2) [not null]
   new_price decimal(10,2) [not null]
   created_at timestamp [not null]
-  updated_by uuid [not null]
+
+  Indexes {
+    (product_id) [name: 'idx_products_price_history_product_id']
+    (updated_by) [name: 'idx_products_price_history_updated_by']
+  }
 }
 
 Table orders {
@@ -38,6 +56,11 @@ Table orders {
   state order_state [not null]
   created_at timestamp [not null]
   updated_at timestamp [not null]
+
+  Indexes {
+    (user_id) [name: 'idx_orders_user_id']
+    (product_id) [name: 'idx_orders_product_id']
+  }
 }
 
 Table licenses {
@@ -54,6 +77,11 @@ enum user_type {
   CLIENT
 }
 
+enum session_state {
+  ACTIVE
+  EXPIRED
+}
+
 enum order_state {
   CREATED
   CANCELED
@@ -65,6 +93,8 @@ enum license_state {
   ACTIVE
   DISABLED
 }
+
+Ref: sessions.user_id < users.id
 
 Ref: licenses.order_id - orders.id
 
