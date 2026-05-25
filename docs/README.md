@@ -6,6 +6,11 @@ Indice principal da documentacao do projeto.
 
 - [Backend plan](architecture/backend-plan.md): plano geral do backend Spring Boot, estrutura recomendada, stack e fluxo local.
 - [Frontend plan](architecture/frontend-plan.md): plano geral do frontend React, stack, estrutura, rotas, API e fases de implementacao.
+- [Deployment](architecture/deployment.md): deploy com Docker, Nginx, TLS, frontend estatico e reverse proxy para a API.
+
+## Desenvolvimento
+
+- [Desenvolvimento local](development/local-development.md): base de dados local, backend, frontend, IntelliJ, Swagger e bootstrap admin.
 
 ## Spring Boot
 

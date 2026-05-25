@@ -25,7 +25,7 @@ export function UserDetailsPage() {
     mutationFn: deleteUser,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: usersQueryKeys.all });
-      void navigate({ to: '/users' });
+      void navigate({ to: '/users', search: { page: 0, size: 20 } });
     },
   });
 
@@ -45,7 +45,7 @@ export function UserDetailsPage() {
 
   return (
     <Box>
-      <Button startIcon={<ArrowBackIcon />} onClick={() => void navigate({ to: '/users' })} sx={{ mb: 2 }}>
+      <Button startIcon={<ArrowBackIcon />} onClick={() => void navigate({ to: '/users', search: { page: 0, size: 20 } })} sx={{ mb: 2 }}>
         Back to users
       </Button>
 

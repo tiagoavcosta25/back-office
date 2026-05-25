@@ -8,6 +8,11 @@ target/
 # Log file
 *.log
 
+# Local environment and deploy secrets
+.env
+.env.local
+certs/
+
 # BlueJ files
 *.ctxt
 

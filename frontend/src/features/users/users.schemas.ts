@@ -6,12 +6,12 @@ const baseUserSchema = z.object({
   email: z.string().trim().min(1, 'Email is required').email('Enter a valid email').max(255, 'Email is too long'),
 });
 
-export const createUserSchema: z.ZodType<CreateUserRequest> = baseUserSchema.extend({
+export const createUserSchema = baseUserSchema.extend({
   userType: z.enum(['ADMIN', 'CLIENT']),
   password: z.string().min(8, 'Password must have at least 8 characters').max(255, 'Password is too long'),
-});
+}) satisfies z.ZodType<CreateUserRequest>;
 
-export const updateUserSchema: z.ZodType<UpdateUserRequest> = baseUserSchema;
+export const updateUserSchema = baseUserSchema satisfies z.ZodType<UpdateUserRequest>;
 
-export type CreateUserFormValues = CreateUserRequest;
-export type UpdateUserFormValues = UpdateUserRequest;
+export type CreateUserFormValues = z.infer<typeof createUserSchema>;
+export type UpdateUserFormValues = z.infer<typeof updateUserSchema>;

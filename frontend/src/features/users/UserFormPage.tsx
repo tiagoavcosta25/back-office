@@ -47,7 +47,7 @@ export function UserFormPage({ mode }: UserFormPageProps) {
 
   return (
     <Box>
-      <Button startIcon={<ArrowBackIcon />} onClick={() => void navigate({ to: '/users' })} sx={{ mb: 2 }}>
+      <Button startIcon={<ArrowBackIcon />} onClick={() => void navigate({ to: '/users', search: { page: 0, size: 20 } })} sx={{ mb: 2 }}>
         Back to users
       </Button>
       <Typography variant="h4" sx={{ mb: 2 }}>

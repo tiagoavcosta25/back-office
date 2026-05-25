@@ -22,7 +22,7 @@ const authenticatedRoute = createRoute({
 const indexRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/',
-  component: () => <Navigate to="/users" />,
+  component: () => <Navigate to="/users" search={{ page: 0, size: 20 }} />,
 });
 
 const dashboardRoute = createRoute({

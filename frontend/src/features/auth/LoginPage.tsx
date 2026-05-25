@@ -30,12 +30,12 @@ export function LoginPage() {
     mutationFn: login,
     onSuccess: async (session) => {
       queryClient.setQueryData(authQueryKeys.currentSession, session);
-      await navigate({ to: '/users' });
+      await navigate({ to: '/users', search: { page: 0, size: 20 } });
     },
   });
 
   if (currentSession.data) {
-    return <Navigate to="/users" />;
+    return <Navigate to="/users" search={{ page: 0, size: 20 }} />;
   }
 
   return (

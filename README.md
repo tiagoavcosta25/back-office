@@ -1,33 +1,41 @@
 # back-office
 
+Aplicacao de back-office com backend Spring Boot, frontend React/Vite, PostgreSQL e deploy Docker/Nginx.
+
 ## Documentacao
 
-A documentacao tecnica esta organizada em [docs/README.md](docs/README.md).
+A documentacao tecnica comeca em [docs/README.md](docs/README.md).
 
-## Correr a app localmente
+Docs principais:
+
+- [Desenvolvimento local](docs/development/local-development.md): base de dados local, backend, frontend, IntelliJ, Swagger e bootstrap admin.
+- [Deployment](docs/architecture/deployment.md): Docker, Nginx, TLS, templates de ambiente e modos de execucao.
+- [Backend plan](docs/architecture/backend-plan.md): arquitetura do backend e convencoes de modulos.
+- [Frontend plan](docs/architecture/frontend-plan.md): arquitetura do frontend, rotas e API.
+
+## Quickstart Local
 
 Requisitos:
 
-- Docker
-- Docker Compose v2 (`docker compose`)
+- Docker e Docker Compose v2 (`docker compose`)
 - Java 21
 - Maven
 - Node.js
 
-Na raiz do repositório, sobe a base de dados e o pgAdmin:
+Arranca a base de dados e o pgAdmin:
 
 ```sh
 ./scripts/db-bootstrap.sh
 ```
 
-Noutro terminal, arranca o backend. O Flyway aplica automaticamente as migrations ao arrancar:
+Arranca o backend:
 
 ```sh
 cd backend
 mvn spring-boot:run
 ```
 
-Noutro terminal, arranca o frontend:
+Arranca o frontend:
 
 ```sh
 cd frontend
@@ -37,196 +45,33 @@ npm run dev
 
 URLs locais:
 
-- Frontend: `http://localhost:5173`
-- API: `http://localhost:8080/api`
-- Swagger UI: `http://localhost:8080/api/swagger-ui.html`
-- pgAdmin: `http://localhost:3000`
+| Servico | URL |
+| --- | --- |
+| Frontend | `http://localhost:5173` |
+| API | `http://localhost:8080/api` |
+| Swagger UI | `http://localhost:8080/api/swagger-ui.html` |
+| pgAdmin | `http://localhost:3000` |
 
-## Base de dados local
+## Quickstart Deploy
 
-Este repositório usa Postgres para desenvolvimento local.
-
-### Requisitos
-
-- Docker
-- Docker Compose v2 (`docker compose`)
-
-### Como correr
-
-1. Liga o Docker Desktop.
-2. Na raiz do repositório, executa:
+Stack Docker local com HTTPS:
 
 ```sh
+cp .env.local.example .env
+./scripts/dev-tls-certificates.sh
 ./scripts/db-bootstrap.sh
+docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-O script sobe os containers locais de Postgres e pgAdmin e espera até a base estar pronta. O schema é criado e atualizado pelo Flyway quando o backend arranca.
-
-Connection string local:
-
-```txt
-postgresql://back_office:back_office@localhost:5432/back_office
-```
-
-### UI local
-
-O Docker Compose também sobe o pgAdmin, uma UI web para gerir e consultar a base de dados.
-
-Abre:
-
-```txt
-http://localhost:3000
-```
-
-Login no pgAdmin:
-
-```txt
-Email: admin@example.com
-Password: back_office
-```
-
-O servidor `back-office-local` já vem registado por defeito no pgAdmin.
-
-Se precisares de recriar a ligação manualmente, usa estes dados:
-
-```txt
-Name: back-office-local
-Host name/address: postgres
-Port: 5432
-Maintenance database: back_office
-Username: back_office
-Password: back_office
-```
-
-O pgAdmin lê esta configuração a partir do `docker-compose.yml` e substitui a lista de servidores no arranque. Isto mantém a UI local consistente para todos os ambientes de desenvolvimento.
-
-Comandos úteis:
-
-Abre uma consola `psql` dentro da base local:
+Backend em debug no IntelliJ com frontend/Nginx em Docker:
 
 ```sh
-docker compose exec postgres psql -U back_office -d back_office
-```
-
-Pára todos os containers locais, mantendo os dados:
-
-```sh
-docker compose stop
-```
-
-Se quiseres parar só o Postgres:
-
-```sh
-docker compose stop postgres
-```
-
-Remove os containers e a rede do Docker Compose, mantendo o volume com os dados locais:
-
-```sh
-docker compose down
-```
-
-Dentro do `psql`, podes listar as tabelas com:
-
-```sql
-\dt
-```
-
-Para recriar a base do zero, apagando também os dados locais:
-
-```sh
-docker compose down -v
+cp .env.intellij.example .env
+./scripts/dev-tls-certificates.sh
 ./scripts/db-bootstrap.sh
-cd backend
-mvn spring-boot:run
+docker compose -f docker-compose.frontend-debug.yml up -d --build
 ```
 
-## Backend Spring Boot
+Depois arranca a app Spring Boot no IntelliJ e abre `https://localhost`.
 
-O backend está em `backend/` e liga-se ao Postgres local.
-
-Antes de correr a app ou os testes, sobe a base de dados:
-
-```sh
-./scripts/db-bootstrap.sh
-```
-
-Depois corre o backend:
-
-```sh
-cd backend
-mvn spring-boot:run
-```
-
-Ao arrancar, o backend aplica as migrations Flyway em `backend/src/main/resources/db/migration`.
-
-Por defeito, o Spring Boot corre na porta `8080`, porque não existe `server.port` definido em `backend/src/main/resources/application.properties`.
-
-Todas as rotas HTTP ficam debaixo de `/api`, definido por `server.servlet.context-path=/api`.
-
-URL base da API:
-
-```txt
-http://localhost:8080/api
-```
-
-## Frontend React
-
-O frontend está em `frontend/` e consome a API Spring Boot através de `/api`.
-
-Depois de correr o backend, instala as dependências e arranca o servidor Vite:
-
-```sh
-cd frontend
-npm install
-npm run dev
-```
-
-URL local do frontend:
-
-```txt
-http://localhost:5173
-```
-
-Para regenerar tipos TypeScript a partir do OpenAPI do backend:
-
-```sh
-cd frontend
-npm run generate:api
-```
-
-## Swagger / OpenAPI
-
-O backend tem Swagger UI através de `springdoc-openapi`.
-
-Depois de correr o backend, abre:
-
-```txt
-http://localhost:8080/api/swagger-ui.html
-```
-
-O documento OpenAPI em JSON fica disponível em:
-
-```txt
-http://localhost:8080/api/v3/api-docs
-```
-
-Se a porta `8080` estiver ocupada, define outra porta em `backend/src/main/resources/application.properties`:
-
-```properties
-server.port=8081
-```
-
-Nesse caso, os URLs passam a ser:
-
-```txt
-http://localhost:8081/api/swagger-ui.html
-http://localhost:8081/api/v3/api-docs
-```
-
-Ou corre os testes:
-
-```sh
-cd backend
-mvn test
-```
+Para producao, usa `.env.example`, certificados TLS reais em `certs/fullchain.pem` e `certs/privkey.pem`, e uma base PostgreSQL externa. Detalhes em [Deployment](docs/architecture/deployment.md).
