@@ -1,13 +1,18 @@
 package com.costat.backoffice.session.dto;
 
 import com.costat.backoffice.user.UserRole;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.UUID;
 
 public record SessionUserResponse(
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
         UUID id,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
         String name,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
         String email,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
         UserRole role
 ) {
 }

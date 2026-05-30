@@ -27,10 +27,6 @@ public class SessionCookieFactory {
                 .build();
     }
 
-    public ResponseCookie clearSessionCookie() {
-        return createSessionCookie("", Duration.ZERO);
-    }
-
     public String readSessionToken(HttpServletRequest request) {
         Cookie[] cookies = request.getCookies();
 
@@ -43,5 +39,9 @@ public class SessionCookieFactory {
                 .map(Cookie::getValue)
                 .findFirst()
                 .orElse(null);
+    }
+
+    public ResponseCookie clearSessionCookie() {
+        return createSessionCookie("", Duration.ZERO);
     }
 }

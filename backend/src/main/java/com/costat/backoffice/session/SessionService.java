@@ -9,6 +9,7 @@ import com.costat.backoffice.user.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.UUID;
 
@@ -92,7 +93,7 @@ public class SessionService {
     }
 
     private UUID parseSessionToken(String sessionToken) {
-        if (sessionToken == null || sessionToken.isBlank()) {
+        if (!StringUtils.hasText(sessionToken)) {
             throw new InvalidSessionException("Invalid session");
         }
 
