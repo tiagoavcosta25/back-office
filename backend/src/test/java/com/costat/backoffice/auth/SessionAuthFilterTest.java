@@ -1,7 +1,11 @@
 package com.costat.backoffice.auth;
 
 import com.costat.backoffice.common.exceptions.InvalidSessionException;
+import com.costat.backoffice.session.Session;
 import com.costat.backoffice.session.SessionService;
+import com.costat.backoffice.session.SessionState;
+import com.costat.backoffice.user.User;
+import com.costat.backoffice.user.UserRole;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,9 +46,56 @@ class SessionAuthFilterTest {
         request.setCookies(new Cookie("session_token", "session-id"));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
+        when(sessionService.getCurrentSession("session-id")).thenReturn(newSession(UserRole.READ_ONLY));
+
         sessionAuthFilter.doFilter(request, response, filterChain);
 
         verify(sessionService).getCurrentSession("session-id");
+        verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
+    void readOnlySessionCannotAccessMutatingEndpoints() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/users");
+        request.setServletPath("/users");
+        request.setCookies(new Cookie("session_token", "session-id"));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        when(sessionService.getCurrentSession("session-id")).thenReturn(newSession(UserRole.READ_ONLY));
+
+        sessionAuthFilter.doFilter(request, response, filterChain);
+
+        assertThat(response.getStatus()).isEqualTo(403);
+        assertThat(response.getContentAsString()).contains("\"status\":403");
+        assertThat(response.getContentAsString()).contains("\"message\":\"Insufficient permissions\"");
+        verify(filterChain, never()).doFilter(any(), any());
+    }
+
+    @Test
+    void adminSessionCanAccessMutatingEndpoints() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/users");
+        request.setServletPath("/users");
+        request.setCookies(new Cookie("session_token", "session-id"));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        when(sessionService.getCurrentSession("session-id")).thenReturn(newSession(UserRole.ADMIN));
+
+        sessionAuthFilter.doFilter(request, response, filterChain);
+
+        verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
+    void readOnlySessionCanLogout() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("DELETE", "/session/current");
+        request.setServletPath("/session/current");
+        request.setCookies(new Cookie("session_token", "session-id"));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        when(sessionService.getCurrentSession("session-id")).thenReturn(newSession(UserRole.READ_ONLY));
+
+        sessionAuthFilter.doFilter(request, response, filterChain);
+
         verify(filterChain).doFilter(request, response);
     }
 
@@ -96,26 +147,16 @@ class SessionAuthFilterTest {
     }
 
     @Test
-    void currentSessionEndpointIsNotFiltered() throws Exception {
+    void currentSessionEndpointRequiresValidSession() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/session/current");
         request.setServletPath("/session/current");
+        request.setCookies(new Cookie("session_token", "session-id"));
         MockHttpServletResponse response = new MockHttpServletResponse();
+
+        when(sessionService.getCurrentSession("session-id")).thenReturn(newSession(UserRole.READ_ONLY));
 
         sessionAuthFilter.doFilter(request, response, filterChain);
 
-        verifyNoInteractions(sessionService);
-        verify(filterChain).doFilter(request, response);
-    }
-
-    @Test
-    void logoutEndpointIsNotFiltered() throws Exception {
-        MockHttpServletRequest request = new MockHttpServletRequest("DELETE", "/session/current");
-        request.setServletPath("/session/current");
-        MockHttpServletResponse response = new MockHttpServletResponse();
-
-        sessionAuthFilter.doFilter(request, response, filterChain);
-
-        verifyNoInteractions(sessionService);
         verify(filterChain).doFilter(request, response);
     }
 
@@ -129,5 +170,9 @@ class SessionAuthFilterTest {
 
         verifyNoInteractions(sessionService);
         verify(filterChain).doFilter(request, response);
+    }
+
+    private static Session newSession(UserRole role) {
+        return new Session(new User(role, "Alice", "alice@example.com", "hashed"), 120, SessionState.ACTIVE);
     }
 }

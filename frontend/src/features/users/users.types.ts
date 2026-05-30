@@ -1,21 +1,46 @@
-import type { components, operations } from '../../api/client/schema';
+export type UserRole = 'ADMIN' | 'READ_ONLY';
 
-export type UserResponse = Required<components['schemas']['UserResponse']>;
-export type CreateUserRequest = components['schemas']['CreateUserRequest'];
-export type UpdateUserRequest = components['schemas']['UpdateUserRequest'];
-export type UserType = UserResponse['userType'];
-export type PageUserResponse = Omit<components['schemas']['PageUserResponse'], 'content'> & {
-  content?: UserResponse[];
+export type UserResponse = {
+  id: string;
+  role: UserRole;
+  name: string;
+  email: string;
+  createdAt?: string;
+  updatedAt?: string;
 };
-export type FindAllUsersQuery = operations['findAll']['parameters']['query']['pageable'];
+
+export type CreateUserRequest = {
+  role: UserRole;
+  name: string;
+  email: string;
+  password: string;
+};
+
+export type UpdateUserRequest = {
+  role: UserRole;
+  name: string;
+  email: string;
+};
+
+export type PageUserResponse = {
+  totalPages?: number;
+  totalElements?: number;
+  first?: boolean;
+  last?: boolean;
+  size?: number;
+  content?: UserResponse[];
+  number?: number;
+  numberOfElements?: number;
+  empty?: boolean;
+};
 
 export type UserSort = {
   field: string;
   direction: 'asc' | 'desc';
 };
 
-export type ListUsersParams = Omit<FindAllUsersQuery, 'sort'> & {
-  page: NonNullable<FindAllUsersQuery['page']>;
-  size: NonNullable<FindAllUsersQuery['size']>;
+export type ListUsersParams = {
+  page: number;
+  size: number;
   sort?: UserSort;
 };

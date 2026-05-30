@@ -1,7 +1,9 @@
 package com.costat.backoffice.auth;
 
 import com.costat.backoffice.common.exceptions.InvalidSessionException;
+import com.costat.backoffice.session.Session;
 import com.costat.backoffice.session.SessionService;
+import com.costat.backoffice.user.UserRole;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,6 +22,7 @@ public class SessionAuthFilter extends OncePerRequestFilter {
 
     private final SessionService sessionService;
     private final SessionCookieFactory sessionCookieFactory;
+    public static final String CURRENT_SESSION_ATTRIBUTE = "currentSession";
 
     public SessionAuthFilter(
             SessionService sessionService,
@@ -36,8 +39,6 @@ public class SessionAuthFilter extends OncePerRequestFilter {
 
         return "OPTIONS".equals(method)
                 || ("POST".equals(method) && "/login".equals(path))
-                || ("GET".equals(method) && "/session/current".equals(path))
-                || ("DELETE".equals(method) && "/session/current".equals(path))
                 || "/swagger-ui.html".equals(path)
                 || path.startsWith("/swagger-ui")
                 || path.startsWith("/v3/api-docs");
@@ -52,11 +53,30 @@ public class SessionAuthFilter extends OncePerRequestFilter {
         String sessionToken = sessionCookieFactory.readSessionToken(request);
 
         try {
-            sessionService.getCurrentSession(sessionToken);
+            Session session = sessionService.getCurrentSession(sessionToken);
+            request.setAttribute(CURRENT_SESSION_ATTRIBUTE, session);
+
+            if (!canAccess(request, session)) {
+                writeForbiddenResponse(response);
+                return;
+            }
+
             filterChain.doFilter(request, response);
         } catch (InvalidSessionException exception) {
             writeUnauthorizedResponse(response);
         }
+    }
+
+    private boolean canAccess(HttpServletRequest request, Session session) {
+        if ("GET".equals(request.getMethod())) {
+            return true;
+        }
+
+        if ("DELETE".equals(request.getMethod()) && "/session/current".equals(request.getServletPath())) {
+            return true;
+        }
+
+        return UserRole.ADMIN.equals(session.getUser().getRole());
     }
 
     private void writeUnauthorizedResponse(HttpServletResponse response) throws IOException {
@@ -65,6 +85,14 @@ public class SessionAuthFilter extends OncePerRequestFilter {
         response.setHeader(HttpHeaders.SET_COOKIE, sessionCookieFactory.clearSessionCookie().toString());
         response.getWriter().write("""
                 {"timestamp":"%s","status":401,"error":"Unauthorized","message":"Invalid session","details":[]}
+                """.formatted(LocalDateTime.now()));
+    }
+
+    private void writeForbiddenResponse(HttpServletResponse response) throws IOException {
+        response.setStatus(HttpStatus.FORBIDDEN.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.getWriter().write("""
+                {"timestamp":"%s","status":403,"error":"Forbidden","message":"Insufficient permissions","details":[]}
                 """.formatted(LocalDateTime.now()));
     }
 }

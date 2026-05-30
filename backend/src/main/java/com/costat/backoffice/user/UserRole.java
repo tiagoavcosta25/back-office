@@ -1,6 +1,6 @@
 package com.costat.backoffice.user;
 
-public enum UserType {
+public enum UserRole {
     ADMIN,
-    CLIENT
+    READ_ONLY
 }

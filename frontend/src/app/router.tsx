@@ -4,6 +4,9 @@ import { AppLayout } from '../components/layout/AppLayout';
 import { PlaceholderPage } from '../components/layout/PlaceholderPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { isUnauthorized, useCurrentSession } from '../features/auth/auth.hooks';
+import { ClientDetailsPage } from '../features/clients/ClientDetailsPage';
+import { ClientFormPage } from '../features/clients/ClientFormPage';
+import { ClientsPage, clientsSearchSchema } from '../features/clients/ClientsPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { UserDetailsPage } from '../features/users/UserDetailsPage';
 import { UserFormPage } from '../features/users/UserFormPage';
@@ -62,6 +65,31 @@ const usersRoute = createRoute({
   component: UsersPage,
 });
 
+const clientsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/clients',
+  validateSearch: clientsSearchSchema,
+  component: ClientsPage,
+});
+
+const newClientRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/clients/new',
+  component: () => <ClientFormPage mode="create" />,
+});
+
+const clientDetailsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/clients/$clientId',
+  component: ClientDetailsPage,
+});
+
+const editClientRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/clients/$clientId/edit',
+  component: () => <ClientFormPage mode="edit" />,
+});
+
 const newUserRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/users/new',
@@ -92,6 +120,10 @@ const routeTree = rootRoute.addChildren([
     newUserRoute,
     userDetailsRoute,
     editUserRoute,
+    clientsRoute,
+    newClientRoute,
+    clientDetailsRoute,
+    editClientRoute,
   ]),
 ]);
 

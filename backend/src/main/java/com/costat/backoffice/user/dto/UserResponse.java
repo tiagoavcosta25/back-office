@@ -1,13 +1,13 @@
 package com.costat.backoffice.user.dto;
 
-import com.costat.backoffice.user.UserType;
+import com.costat.backoffice.user.UserRole;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record UserResponse(
         UUID id,
-        UserType userType,
+        UserRole role,
         String name,
         String email,
         LocalDateTime createdAt,

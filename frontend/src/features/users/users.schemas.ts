@@ -7,11 +7,13 @@ const baseUserSchema = z.object({
 });
 
 export const createUserSchema = baseUserSchema.extend({
-  userType: z.enum(['ADMIN', 'CLIENT']),
+  role: z.enum(['ADMIN', 'READ_ONLY']),
   password: z.string().min(8, 'Password must have at least 8 characters').max(255, 'Password is too long'),
 }) satisfies z.ZodType<CreateUserRequest>;
 
-export const updateUserSchema = baseUserSchema satisfies z.ZodType<UpdateUserRequest>;
+export const updateUserSchema = baseUserSchema.extend({
+  role: z.enum(['ADMIN', 'READ_ONLY']),
+}) satisfies z.ZodType<UpdateUserRequest>;
 
 export type CreateUserFormValues = z.infer<typeof createUserSchema>;
 export type UpdateUserFormValues = z.infer<typeof updateUserSchema>;

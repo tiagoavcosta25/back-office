@@ -9,7 +9,7 @@ public class UserMapper {
     public UserResponse toResponse(User user) {
         return new UserResponse(
                 user.getId(),
-                user.getUserType(),
+                user.getRole(),
                 user.getName(),
                 user.getEmail(),
                 user.getCreatedAt(),

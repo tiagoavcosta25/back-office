@@ -8,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
+import { useCanMutate } from '../auth/auth.hooks';
 import { deleteUser, listUsers, usersQueryKeys } from './users.api';
 import { formatDateTime } from './users.format';
 import type { ListUsersParams, UserResponse, UserSort } from './users.types';
@@ -33,6 +34,7 @@ export function UsersPage() {
   const search = useSearch({ strict: false }) as UsersSearch;
   const navigate = useNavigate({ from: '/users' });
   const queryClient = useQueryClient();
+  const canMutate = useCanMutate();
   const [userToDelete, setUserToDelete] = useState<UserResponse | null>(null);
   const params = searchToParams(search);
 
@@ -52,7 +54,7 @@ export function UsersPage() {
   const columns: GridColDef<UserResponse>[] = [
     { field: 'name', headerName: 'Name', flex: 1, minWidth: 180 },
     { field: 'email', headerName: 'Email', flex: 1.2, minWidth: 220 },
-    { field: 'userType', headerName: 'Type', width: 130 },
+    { field: 'role', headerName: 'Role', width: 130 },
     {
       field: 'createdAt',
       headerName: 'Created',
@@ -79,16 +81,20 @@ export function UsersPage() {
               <VisibilityOutlinedIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Edit">
-            <IconButton aria-label={`Edit ${row.name}`} size="small" onClick={() => void navigate({ to: '/users/$userId/edit', params: { userId: row.id } })}>
-              <EditOutlinedIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Delete">
-            <IconButton aria-label={`Delete ${row.name}`} size="small" color="error" onClick={() => setUserToDelete(row)}>
-              <DeleteOutlineIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          {canMutate ? (
+            <>
+              <Tooltip title="Edit">
+                <IconButton aria-label={`Edit ${row.name}`} size="small" onClick={() => void navigate({ to: '/users/$userId/edit', params: { userId: row.id } })}>
+                  <EditOutlinedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Delete">
+                <IconButton aria-label={`Delete ${row.name}`} size="small" color="error" onClick={() => setUserToDelete(row)}>
+                  <DeleteOutlineIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </>
+          ) : null}
         </Stack>
       ),
     },
@@ -99,11 +105,13 @@ export function UsersPage() {
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={2} sx={{ mb: 2 }}>
         <Box>
           <Typography variant="h4">Users</Typography>
-          <Typography color="text.secondary">Manage back office admins and clients.</Typography>
+          <Typography color="text.secondary">Manage back office user accounts.</Typography>
         </Box>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => void navigate({ to: '/users/new' })}>
-          New user
-        </Button>
+        {canMutate ? (
+          <Button variant="contained" startIcon={<AddIcon />} onClick={() => void navigate({ to: '/users/new' })}>
+            New user
+          </Button>
+        ) : null}
       </Stack>
 
       {usersQuery.isError ? (

@@ -3,6 +3,8 @@ package com.costat.backoffice.session;
 import com.costat.backoffice.auth.SessionCookieFactory;
 import com.costat.backoffice.session.dto.LoginRequest;
 import com.costat.backoffice.session.dto.SessionResponse;
+import com.costat.backoffice.session.dto.SessionUserResponse;
+import com.costat.backoffice.user.UserRole;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,7 +53,7 @@ class SessionControllerTest {
     @Test
     void loginSetsHttpOnlySessionCookieAndReturnsSession() throws Exception {
         Session session = newSession();
-        SessionResponse response = new SessionResponse("session-id", 120, LocalDateTime.of(2026, 5, 25, 10, 0));
+        SessionResponse response = newResponse();
 
         when(sessionService.login(any(LoginRequest.class))).thenReturn(session);
         when(sessionMapper.toResponse(session)).thenReturn(response);
@@ -76,7 +78,7 @@ class SessionControllerTest {
     @Test
     void getCurrentSessionReadsSessionCookie() throws Exception {
         Session session = newSession();
-        SessionResponse response = new SessionResponse("session-id", 120, LocalDateTime.of(2026, 5, 25, 10, 0));
+        SessionResponse response = newResponse();
 
         when(sessionService.getCurrentSession("session-id")).thenReturn(session);
         when(sessionMapper.toResponse(session)).thenReturn(response);
@@ -101,5 +103,14 @@ class SessionControllerTest {
 
     private static Session newSession() {
         return new Session(null, 120, SessionState.ACTIVE);
+    }
+
+    private static SessionResponse newResponse() {
+        return new SessionResponse(
+                "session-id",
+                120,
+                LocalDateTime.of(2026, 5, 25, 10, 0),
+                new SessionUserResponse(null, "Alice", "alice@example.com", UserRole.ADMIN)
+        );
     }
 }

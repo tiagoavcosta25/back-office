@@ -4,6 +4,7 @@ import { AppBar, Box, IconButton, Toolbar, Typography } from '@mui/material';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { authQueryKeys, logout } from '../../features/auth/auth.api';
+import { useCurrentSession } from '../../features/auth/auth.hooks';
 
 type TopBarProps = {
   sidebarWidth: number;
@@ -12,6 +13,8 @@ type TopBarProps = {
 const titleByPath = [
   { path: '/login', title: 'Login' },
   { path: '/dashboard', title: 'Dashboard' },
+  { path: '/clients/new', title: 'New client' },
+  { path: '/clients', title: 'Clients' },
   { path: '/users/new', title: 'New user' },
   { path: '/users', title: 'Users' },
   { path: '/products', title: 'Products' },
@@ -24,6 +27,7 @@ export function TopBar({ sidebarWidth }: TopBarProps) {
   const title = titleByPath.find((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))?.title ?? 'Back Office';
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const currentSession = useCurrentSession();
   const logoutMutation = useMutation({
     mutationFn: logout,
     onSettled: async () => {
@@ -51,7 +55,7 @@ export function TopBar({ sidebarWidth }: TopBarProps) {
           {title}
         </Typography>
         <Box sx={{ display: { xs: 'none', sm: 'block' }, color: 'text.secondary', fontSize: 14 }}>
-          Admin
+          {currentSession.data?.user.name ?? ''}
         </Box>
         <IconButton
           aria-label="Sign out"

@@ -7,6 +7,7 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
+import { useCanMutate } from '../auth/auth.hooks';
 import { deleteUser, getUser, usersQueryKeys } from './users.api';
 import { formatDateTime } from './users.format';
 
@@ -14,6 +15,7 @@ export function UserDetailsPage() {
   const { userId } = useParams({ strict: false }) as { userId: string };
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const canMutate = useCanMutate();
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   const userQuery = useQuery({
@@ -54,19 +56,21 @@ export function UserDetailsPage() {
           <Typography variant="h4">{user.name}</Typography>
           <Typography color="text.secondary">{user.email}</Typography>
         </Box>
-        <Stack direction="row" spacing={1}>
-          <Button variant="outlined" startIcon={<EditOutlinedIcon />} onClick={() => void navigate({ to: '/users/$userId/edit', params: { userId } })}>
-            Edit
-          </Button>
-          <Button color="error" variant="outlined" startIcon={<DeleteOutlineIcon />} onClick={() => setDeleteOpen(true)}>
-            Delete
-          </Button>
-        </Stack>
+        {canMutate ? (
+          <Stack direction="row" spacing={1}>
+            <Button variant="outlined" startIcon={<EditOutlinedIcon />} onClick={() => void navigate({ to: '/users/$userId/edit', params: { userId } })}>
+              Edit
+            </Button>
+            <Button color="error" variant="outlined" startIcon={<DeleteOutlineIcon />} onClick={() => setDeleteOpen(true)}>
+              Delete
+            </Button>
+          </Stack>
+        ) : null}
       </Stack>
 
       <Paper variant="outlined" sx={{ p: 3, maxWidth: 760 }}>
         <Stack spacing={2}>
-          <DetailRow label="Type" value={<Chip label={user.userType} size="small" />} />
+          <DetailRow label="Role" value={<Chip label={user.role} size="small" />} />
           <Divider />
           <DetailRow label="Created" value={formatDateTime(user.createdAt)} />
           <Divider />

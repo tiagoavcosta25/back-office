@@ -35,7 +35,7 @@ public class UserService {
         String passwordHash = passwordHasher.hash(request.password());
 
         User user = new User(
-                request.userType(),
+                request.role(),
                 request.name(),
                 request.email(),
                 passwordHash
@@ -71,6 +71,7 @@ public class UserService {
                     throw new DuplicateResourceException("Email already exists");
                 });
 
+        user.changeRole(request.role());
         user.changeName(request.name());
         user.changeEmail(request.email());
 
@@ -82,5 +83,4 @@ public class UserService {
         User user = getById(id);
         userRepository.delete(user);
     }
-
 }

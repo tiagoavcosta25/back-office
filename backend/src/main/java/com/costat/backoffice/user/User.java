@@ -18,8 +18,8 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     @JdbcType(PostgreSQLEnumJdbcType.class)
-    @Column(name = "user_type", nullable = false, columnDefinition = "user_type")
-    private UserType userType;
+    @Column(name = "role", nullable = false, columnDefinition = "user_role")
+    private UserRole role;
 
     @Column(name = "name", nullable = false, length = 255)
     private String name;
@@ -38,8 +38,8 @@ public class User {
 
     protected User() {}
 
-    public User(final UserType userType, final String name, final String email, final String passwordHash) {
-        this.userType = userType;
+    public User(final UserRole role, final String name, final String email, final String passwordHash) {
+        this.role = role;
         this.name = name;
         this.email = email;
         this.passwordHash = passwordHash;
@@ -59,6 +59,14 @@ public class User {
 
     public void changeName(String name) {
         this.name = name;
+    }
+
+    public void changeRole(UserRole role) {
+        if (role == null) {
+            throw new IllegalArgumentException("Role is required");
+        }
+
+        this.role = role;
     }
 
     public void changeEmail(String email) {
@@ -81,8 +89,8 @@ public class User {
         return id;
     }
 
-    public UserType getUserType() {
-        return userType;
+    public UserRole getRole() {
+        return role;
     }
 
     public String getName() {

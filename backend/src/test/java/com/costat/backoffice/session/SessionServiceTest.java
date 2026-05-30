@@ -6,7 +6,7 @@ import com.costat.backoffice.common.exceptions.InvalidSessionException;
 import com.costat.backoffice.session.dto.LoginRequest;
 import com.costat.backoffice.user.User;
 import com.costat.backoffice.user.UserRepository;
-import com.costat.backoffice.user.UserType;
+import com.costat.backoffice.user.UserRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,7 +45,7 @@ class SessionServiceTest {
 
     @Test
     void loginCreatesActiveSessionWhenCredentialsMatch() {
-        User user = new User(UserType.ADMIN, "Alice", "alice@example.com", "hashed-secret");
+        User user = new User(UserRole.ADMIN, "Alice", "alice@example.com", "hashed-secret");
         LoginRequest request = new LoginRequest("alice@example.com", "secret123");
 
         when(userRepository.findByEmail("alice@example.com")).thenReturn(Optional.of(user));
@@ -78,7 +78,7 @@ class SessionServiceTest {
 
     @Test
     void loginRejectsWrongPasswordWithBadCredentials() {
-        User user = new User(UserType.ADMIN, "Alice", "alice@example.com", "hashed-secret");
+        User user = new User(UserRole.ADMIN, "Alice", "alice@example.com", "hashed-secret");
         LoginRequest request = new LoginRequest("alice@example.com", "wrongpass");
 
         when(userRepository.findByEmail("alice@example.com")).thenReturn(Optional.of(user));
@@ -163,7 +163,7 @@ class SessionServiceTest {
     }
 
     private static Session newSession(UUID id, SessionState state, LocalDateTime createdAt, int ttl) {
-        User user = new User(UserType.ADMIN, "Alice", "alice@example.com", "hashed-secret");
+        User user = new User(UserRole.ADMIN, "Alice", "alice@example.com", "hashed-secret");
         Session session = new Session(user, ttl, state);
         ReflectionTestUtils.setField(session, "id", id);
         ReflectionTestUtils.setField(session, "createdAt", createdAt);

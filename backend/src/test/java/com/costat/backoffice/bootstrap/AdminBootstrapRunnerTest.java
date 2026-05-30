@@ -3,7 +3,7 @@ package com.costat.backoffice.bootstrap;
 import com.costat.backoffice.common.PasswordHasher;
 import com.costat.backoffice.user.User;
 import com.costat.backoffice.user.UserRepository;
-import com.costat.backoffice.user.UserType;
+import com.costat.backoffice.user.UserRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -66,7 +66,7 @@ class AdminBootstrapRunnerTest {
         verify(userRepository).save(userCaptor.capture());
 
         User admin = userCaptor.getValue();
-        assertThat(admin.getUserType()).isEqualTo(UserType.ADMIN);
+        assertThat(admin.getRole()).isEqualTo(UserRole.ADMIN);
         assertThat(admin.getName()).isEqualTo("Admin");
         assertThat(admin.getEmail()).isEqualTo("admin@example.com");
         assertThat(admin.getPasswordHash()).isEqualTo("hashed-secret");

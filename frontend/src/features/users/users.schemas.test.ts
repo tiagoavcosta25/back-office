@@ -4,7 +4,7 @@ import { createUserSchema, updateUserSchema } from './users.schemas';
 describe('user schemas', () => {
   it('accepts a valid create payload', () => {
     const result = createUserSchema.safeParse({
-      userType: 'ADMIN',
+      role: 'ADMIN',
       name: 'Alice',
       email: 'alice@example.com',
       password: 'secret123',
@@ -15,7 +15,7 @@ describe('user schemas', () => {
 
   it('rejects invalid create payloads', () => {
     const result = createUserSchema.safeParse({
-      userType: 'CLIENT',
+      role: 'CLIENT',
       name: '',
       email: 'not-an-email',
       password: 'short',
@@ -24,8 +24,9 @@ describe('user schemas', () => {
     expect(result.success).toBe(false);
   });
 
-  it('does not require password or phone number for updates', () => {
+  it('does not require password for updates', () => {
     const result = updateUserSchema.safeParse({
+      role: 'READ_ONLY',
       name: 'Alice Updated',
       email: 'alice.updated@example.com',
     });

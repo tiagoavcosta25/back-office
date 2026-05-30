@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 public record SessionResponse(
         String id,
         int ttl,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        SessionUserResponse user
 ) {
 }

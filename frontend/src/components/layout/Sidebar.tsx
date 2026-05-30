@@ -1,4 +1,5 @@
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
+import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
 import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
@@ -13,6 +14,7 @@ type SidebarProps = {
 const navigationItems = [
   { label: 'Dashboard', to: '/dashboard', icon: <DashboardOutlinedIcon /> },
   { label: 'Users', to: '/users', icon: <PeopleAltOutlinedIcon /> },
+  { label: 'Clients', to: '/clients', icon: <BusinessOutlinedIcon /> },
   { label: 'Products', to: '/products', icon: <Inventory2OutlinedIcon /> },
   { label: 'Orders', to: '/orders', icon: <ReceiptLongOutlinedIcon /> },
   { label: 'Licenses', to: '/licenses', icon: <KeyOutlinedIcon /> },

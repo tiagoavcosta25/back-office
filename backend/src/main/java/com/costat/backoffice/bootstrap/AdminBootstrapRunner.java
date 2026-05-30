@@ -3,7 +3,7 @@ package com.costat.backoffice.bootstrap;
 import com.costat.backoffice.common.PasswordHasher;
 import com.costat.backoffice.user.User;
 import com.costat.backoffice.user.UserRepository;
-import com.costat.backoffice.user.UserType;
+import com.costat.backoffice.user.UserRole;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -55,7 +55,7 @@ public class AdminBootstrapRunner implements ApplicationRunner {
         }
 
         User admin = new User(
-                UserType.ADMIN,
+                UserRole.ADMIN,
                 name,
                 email,
                 passwordHasher.hash(password)

@@ -21,14 +21,14 @@ describe('users api', () => {
 
   it('posts create user payloads', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ id: '1', userType: 'ADMIN', name: 'Alice', email: 'alice@example.com' }), {
+      new Response(JSON.stringify({ id: '1', role: 'ADMIN', name: 'Alice', email: 'alice@example.com' }), {
         status: 201,
         headers: { 'Content-Type': 'application/json' },
       }),
     );
 
     await createUser({
-      userType: 'ADMIN',
+      role: 'ADMIN',
       name: 'Alice',
       email: 'alice@example.com',
       password: 'secret123',
@@ -39,7 +39,7 @@ describe('users api', () => {
       expect.objectContaining({
         method: 'POST',
         body: JSON.stringify({
-          userType: 'ADMIN',
+          role: 'ADMIN',
           name: 'Alice',
           email: 'alice@example.com',
           password: 'secret123',
@@ -48,15 +48,16 @@ describe('users api', () => {
     );
   });
 
-  it('puts update user payloads without phone number', async () => {
+  it('puts update user payloads', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ id: '1', userType: 'CLIENT', name: 'Alice Updated', email: 'alice.updated@example.com' }), {
+      new Response(JSON.stringify({ id: '1', role: 'READ_ONLY', name: 'Alice Updated', email: 'alice.updated@example.com' }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       }),
     );
 
     await updateUser('1', {
+      role: 'READ_ONLY',
       name: 'Alice Updated',
       email: 'alice.updated@example.com',
     });
@@ -66,6 +67,7 @@ describe('users api', () => {
       expect.objectContaining({
         method: 'PUT',
         body: JSON.stringify({
+          role: 'READ_ONLY',
           name: 'Alice Updated',
           email: 'alice.updated@example.com',
         }),

@@ -43,7 +43,7 @@ class UserServiceTest {
     @Test
     void createUserHashesPasswordAndSavesUser() {
         CreateUserRequest request = new CreateUserRequest(
-                UserType.ADMIN,
+                UserRole.ADMIN,
                 "Alice",
                 "alice@example.com",
                 "secret123"
@@ -58,7 +58,7 @@ class UserServiceTest {
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
         assertThat(result).isSameAs(userCaptor.getValue());
-        assertThat(result.getUserType()).isEqualTo(UserType.ADMIN);
+        assertThat(result.getRole()).isEqualTo(UserRole.ADMIN);
         assertThat(result.getName()).isEqualTo("Alice");
         assertThat(result.getEmail()).isEqualTo("alice@example.com");
         verify(passwordHasher).hash("secret123");
@@ -67,7 +67,7 @@ class UserServiceTest {
     @Test
     void createUserRejectsDuplicateEmail() {
         CreateUserRequest request = new CreateUserRequest(
-                UserType.CLIENT,
+                UserRole.READ_ONLY,
                 "Bob",
                 "bob@example.com",
                 "secret123"
@@ -157,7 +157,7 @@ class UserServiceTest {
     void updateUserAppliesChangesOnManagedEntity() {
         UUID id = UUID.randomUUID();
         User user = newUser("Alice", "alice@example.com");
-        UpdateUserRequest request = new UpdateUserRequest("Alice Updated", "alice.updated@example.com");
+        UpdateUserRequest request = new UpdateUserRequest(UserRole.READ_ONLY, "Alice Updated", "alice.updated@example.com");
 
         when(userRepository.findById(id)).thenReturn(Optional.of(user));
         when(userRepository.findByEmail("alice.updated@example.com")).thenReturn(Optional.empty());
@@ -166,9 +166,10 @@ class UserServiceTest {
 
         assertThat(result.getName()).isEqualTo("Alice Updated");
         assertThat(result.getEmail()).isEqualTo("alice.updated@example.com");
+        assertThat(result.getRole()).isEqualTo(UserRole.READ_ONLY);
     }
 
     private static User newUser(String name, String email) {
-        return new User(UserType.ADMIN, name, email, "hashed");
+        return new User(UserRole.ADMIN, name, email, "hashed");
     }
 }

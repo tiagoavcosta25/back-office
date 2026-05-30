@@ -10,6 +10,16 @@ export function useCurrentSession() {
   });
 }
 
+export function useCurrentUserRole() {
+  const currentSession = useCurrentSession();
+
+  return currentSession.data?.user.role;
+}
+
+export function useCanMutate() {
+  return useCurrentUserRole() === 'ADMIN';
+}
+
 export function isUnauthorized(error: unknown) {
   return error instanceof ApiError && error.status === 401;
 }

@@ -36,7 +36,7 @@ function CreateUserForm({ loading = false, error, onSubmit }: Extract<UserFormPr
   } = useForm<CreateUserFormValues>({
     resolver: zodResolver(createUserSchema),
     defaultValues: {
-      userType: 'CLIENT',
+      role: 'READ_ONLY',
       name: '',
       email: '',
       password: '',
@@ -48,12 +48,12 @@ function CreateUserForm({ loading = false, error, onSubmit }: Extract<UserFormPr
       <Stack spacing={2}>
         {error ? <Alert severity="error">{error}</Alert> : null}
         <Controller
-          name="userType"
+          name="role"
           control={control}
           render={({ field }) => (
-            <TextField select label="User type" error={Boolean(errors.userType)} helperText={errors.userType?.message} {...field}>
+            <TextField select label="Role" error={Boolean(errors.role)} helperText={errors.role?.message} {...field}>
               <MenuItem value="ADMIN">Admin</MenuItem>
-              <MenuItem value="CLIENT">Client</MenuItem>
+              <MenuItem value="READ_ONLY">Read only</MenuItem>
             </TextField>
           )}
         />
@@ -70,12 +70,14 @@ function CreateUserForm({ loading = false, error, onSubmit }: Extract<UserFormPr
 
 function EditUserForm({ user, loading = false, error, onSubmit }: Extract<UserFormProps, { mode: 'edit' }>) {
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<UpdateUserFormValues>({
     resolver: zodResolver(updateUserSchema),
     defaultValues: {
+      role: user.role,
       name: user.name,
       email: user.email,
     },
@@ -85,6 +87,16 @@ function EditUserForm({ user, loading = false, error, onSubmit }: Extract<UserFo
     <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
       <Stack spacing={2}>
         {error ? <Alert severity="error">{error}</Alert> : null}
+        <Controller
+          name="role"
+          control={control}
+          render={({ field }) => (
+            <TextField select label="Role" error={Boolean(errors.role)} helperText={errors.role?.message} {...field}>
+              <MenuItem value="ADMIN">Admin</MenuItem>
+              <MenuItem value="READ_ONLY">Read only</MenuItem>
+            </TextField>
+          )}
+        />
         <TextField label="Name" error={Boolean(errors.name)} helperText={errors.name?.message} {...register('name')} />
         <TextField label="Email" type="email" error={Boolean(errors.email)} helperText={errors.email?.message} {...register('email')} />
         <Button type="submit" variant="contained" disabled={loading}>

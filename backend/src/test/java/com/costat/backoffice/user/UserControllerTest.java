@@ -51,7 +51,7 @@ class UserControllerTest {
         User user = newUser();
         UserResponse response = new UserResponse(
                 user.getId(),
-                user.getUserType(),
+                user.getRole(),
                 user.getName(),
                 user.getEmail(),
                 user.getCreatedAt(),
@@ -90,7 +90,7 @@ class UserControllerTest {
         User user = newUser();
         UserResponse response = new UserResponse(
                 id,
-                user.getUserType(),
+                user.getRole(),
                 user.getName(),
                 user.getEmail(),
                 user.getCreatedAt(),
@@ -112,7 +112,7 @@ class UserControllerTest {
         User user = newUser();
         UserResponse response = new UserResponse(
                 user.getId(),
-                user.getUserType(),
+                user.getRole(),
                 user.getName(),
                 user.getEmail(),
                 user.getCreatedAt(),
@@ -129,7 +129,7 @@ class UserControllerTest {
     }
 
     private static User newUser() {
-        User user = new User(UserType.ADMIN, "Alice", "alice@example.com", "hashed");
+        User user = new User(UserRole.ADMIN, "Alice", "alice@example.com", "hashed");
         try {
             var idField = User.class.getDeclaredField("id");
             idField.setAccessible(true);

@@ -3,6 +3,7 @@ import { Alert, Box, Button, Paper, Skeleton, Typography } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { ApiError } from '../../api/http';
+import { useCanMutate } from '../auth/auth.hooks';
 import { createUser, getUser, updateUser, usersQueryKeys } from './users.api';
 import { UserForm } from './UserForm';
 import type { CreateUserFormValues, UpdateUserFormValues } from './users.schemas';
@@ -15,6 +16,7 @@ export function UserFormPage({ mode }: UserFormPageProps) {
   const params = useParams({ strict: false }) as { userId?: string };
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const canMutate = useCanMutate();
   const userId = params.userId;
 
   const userQuery = useQuery({
@@ -43,6 +45,10 @@ export function UserFormPage({ mode }: UserFormPageProps) {
 
   if (mode === 'edit' && !userId) {
     return <Alert severity="error">User id is required</Alert>;
+  }
+
+  if (!canMutate) {
+    return <Alert severity="warning">You do not have permission to modify users.</Alert>;
   }
 
   return (
