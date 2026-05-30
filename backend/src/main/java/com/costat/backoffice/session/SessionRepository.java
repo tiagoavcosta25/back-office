@@ -20,7 +20,10 @@ public interface SessionRepository extends JpaRepository<Session, UUID> {
             @Param("id") UUID id
     );
 
-    // Projects authentication data for a session identifier.
+    // Uses a projection: instead of loading a full Session entity, this query selects only
+    // the fields needed by authentication and authorization (session validity and user role)
+    // and maps them directly to AuthenticatedSession. This keeps the auth path lightweight
+    // and avoids extra lazy-loading of user data.
     @Query("""
             select new com.costat.backoffice.session.AuthenticatedSession(
                 session.id,
