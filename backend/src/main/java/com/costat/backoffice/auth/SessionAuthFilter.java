@@ -1,7 +1,7 @@
 package com.costat.backoffice.auth;
 
 import com.costat.backoffice.common.exceptions.InvalidSessionException;
-import com.costat.backoffice.session.Session;
+import com.costat.backoffice.session.AuthenticatedSession;
 import com.costat.backoffice.session.SessionService;
 import com.costat.backoffice.user.UserRole;
 import jakarta.servlet.FilterChain;
@@ -32,6 +32,7 @@ public class SessionAuthFilter extends OncePerRequestFilter {
         this.sessionCookieFactory = sessionCookieFactory;
     }
 
+    // Overrides the framework filter bypass decision.
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getServletPath();
@@ -44,6 +45,7 @@ public class SessionAuthFilter extends OncePerRequestFilter {
                 || path.startsWith("/v3/api-docs");
     }
 
+    // Overrides the framework request filtering hook.
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -53,7 +55,7 @@ public class SessionAuthFilter extends OncePerRequestFilter {
         String sessionToken = sessionCookieFactory.readSessionToken(request);
 
         try {
-            Session session = sessionService.getCurrentSession(sessionToken);
+            AuthenticatedSession session = sessionService.getAuthenticatedSession(sessionToken);
             request.setAttribute(CURRENT_SESSION_ATTRIBUTE, session);
 
             if (!canAccess(request, session)) {
@@ -67,7 +69,7 @@ public class SessionAuthFilter extends OncePerRequestFilter {
         }
     }
 
-    private boolean canAccess(HttpServletRequest request, Session session) {
+    private boolean canAccess(HttpServletRequest request, AuthenticatedSession session) {
         if ("GET".equals(request.getMethod())) {
             return true;
         }
@@ -76,7 +78,7 @@ public class SessionAuthFilter extends OncePerRequestFilter {
             return true;
         }
 
-        return UserRole.ADMIN.equals(session.getUser().getRole());
+        return UserRole.ADMIN.equals(session.userRole());
     }
 
     private void writeUnauthorizedResponse(HttpServletResponse response) throws IOException {

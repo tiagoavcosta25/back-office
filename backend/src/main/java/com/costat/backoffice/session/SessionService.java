@@ -54,7 +54,21 @@ public class SessionService {
     public Session getCurrentSession(String sessionToken) {
         UUID sessionId = parseSessionToken(sessionToken);
 
-        Session session = sessionRepository.findById(sessionId)
+        Session session = sessionRepository.findWithUserById(sessionId)
+                .orElseThrow(() -> new InvalidSessionException("Invalid session"));
+
+        if (!session.isSessionValid()) {
+            throw new InvalidSessionException("Invalid session");
+        }
+
+        return session;
+    }
+
+    @Transactional(readOnly = true)
+    public AuthenticatedSession getAuthenticatedSession(String sessionToken) {
+        UUID sessionId = parseSessionToken(sessionToken);
+
+        AuthenticatedSession session = sessionRepository.findAuthenticatedById(sessionId)
                 .orElseThrow(() -> new InvalidSessionException("Invalid session"));
 
         if (!session.isSessionValid()) {

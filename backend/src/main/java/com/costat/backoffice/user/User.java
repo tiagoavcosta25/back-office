@@ -1,38 +1,51 @@
 package com.costat.backoffice.user;
 
 import jakarta.persistence.*;
-import org.hibernate.annotations.JdbcType;
-import org.hibernate.dialect.type.PostgreSQLEnumJdbcType;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+// Marks this type as a persistence entity.
 @Entity
+// Maps this entity to the users table.
 @Table(name = "users")
 public class User {
 
+    // Marks the primary key.
     @Id
+    // Generates identifiers as UUID values.
     @GeneratedValue(strategy = GenerationType.UUID)
+    // Maps the required identifier column.
     @Column(name = "id", nullable = false)
     private UUID id;
 
+    // Persists the role by its string value.
     @Enumerated(EnumType.STRING)
-    @JdbcType(PostgreSQLEnumJdbcType.class)
+    // Uses Hibernate's named-enum JDBC handling.
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    // Maps the required database role enum.
     @Column(name = "role", nullable = false, columnDefinition = "user_role")
     private UserRole role;
 
+    // Maps the required user name.
     @Column(name = "name", nullable = false, length = 255)
     private String name;
 
-    @Column(name = "email", nullable = true, length = 255)
+    // Maps the required user email.
+    @Column(name = "email", nullable = false, length = 255)
     private String email;
 
-    @Column(name = "password_hash", nullable = true, length = 255)
+    // Maps the required password hash.
+    @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash; // Needed?
 
+    // Maps the creation timestamp.
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    // Maps the update timestamp.
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
@@ -45,6 +58,7 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
+    // Initializes timestamps before insertion.
     @PrePersist
     void onCreate() {
         LocalDateTime now = LocalDateTime.now();
@@ -52,6 +66,7 @@ public class User {
         updatedAt = now;
     }
 
+    // Refreshes the update timestamp before modification.
     @PreUpdate
     void onUpdate() {
         updatedAt = LocalDateTime.now();

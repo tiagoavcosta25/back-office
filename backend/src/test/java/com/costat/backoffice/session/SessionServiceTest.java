@@ -96,7 +96,7 @@ class SessionServiceTest {
         UUID id = UUID.randomUUID();
         Session session = newSession(id, SessionState.ACTIVE, LocalDateTime.now().minusSeconds(30), 120);
 
-        when(sessionRepository.findById(id)).thenReturn(Optional.of(session));
+        when(sessionRepository.findWithUserById(id)).thenReturn(Optional.of(session));
 
         assertThat(sessionService.getCurrentSession(id.toString())).isSameAs(session);
     }
@@ -106,7 +106,7 @@ class SessionServiceTest {
         UUID id = UUID.randomUUID();
         Session session = newSession(id, SessionState.ACTIVE, LocalDateTime.now().minusSeconds(300), 120);
 
-        when(sessionRepository.findById(id)).thenReturn(Optional.of(session));
+        when(sessionRepository.findWithUserById(id)).thenReturn(Optional.of(session));
 
         assertThatThrownBy(() -> sessionService.getCurrentSession(id.toString()))
                 .isInstanceOf(InvalidSessionException.class)
@@ -118,7 +118,7 @@ class SessionServiceTest {
         UUID id = UUID.randomUUID();
         Session session = newSession(id, SessionState.EXPIRED, LocalDateTime.now().minusSeconds(30), 120);
 
-        when(sessionRepository.findById(id)).thenReturn(Optional.of(session));
+        when(sessionRepository.findWithUserById(id)).thenReturn(Optional.of(session));
 
         assertThatThrownBy(() -> sessionService.getCurrentSession(id.toString()))
                 .isInstanceOf(InvalidSessionException.class)
@@ -143,7 +143,7 @@ class SessionServiceTest {
     void getCurrentSessionRejectsMissingSessionRecord() {
         UUID id = UUID.randomUUID();
 
-        when(sessionRepository.findById(id)).thenReturn(Optional.empty());
+        when(sessionRepository.findWithUserById(id)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> sessionService.getCurrentSession(id.toString()))
                 .isInstanceOf(InvalidSessionException.class)
@@ -162,11 +162,37 @@ class SessionServiceTest {
         assertThat(session.getSessionState()).isEqualTo(SessionState.EXPIRED);
     }
 
+    @Test
+    void getAuthenticatedSessionReturnsActiveUnexpiredProjection() {
+        UUID id = UUID.randomUUID();
+        AuthenticatedSession session = newAuthenticatedSession(id, SessionState.ACTIVE, LocalDateTime.now().minusSeconds(30), 120);
+
+        when(sessionRepository.findAuthenticatedById(id)).thenReturn(Optional.of(session));
+
+        assertThat(sessionService.getAuthenticatedSession(id.toString())).isSameAs(session);
+    }
+
+    @Test
+    void getAuthenticatedSessionRejectsExpiredProjection() {
+        UUID id = UUID.randomUUID();
+        AuthenticatedSession session = newAuthenticatedSession(id, SessionState.ACTIVE, LocalDateTime.now().minusSeconds(300), 120);
+
+        when(sessionRepository.findAuthenticatedById(id)).thenReturn(Optional.of(session));
+
+        assertThatThrownBy(() -> sessionService.getAuthenticatedSession(id.toString()))
+                .isInstanceOf(InvalidSessionException.class)
+                .hasMessage("Invalid session");
+    }
+
     private static Session newSession(UUID id, SessionState state, LocalDateTime createdAt, int ttl) {
         User user = new User(UserRole.ADMIN, "Alice", "alice@example.com", "hashed-secret");
         Session session = new Session(user, ttl, state);
         ReflectionTestUtils.setField(session, "id", id);
         ReflectionTestUtils.setField(session, "createdAt", createdAt);
         return session;
+    }
+
+    private static AuthenticatedSession newAuthenticatedSession(UUID id, SessionState state, LocalDateTime createdAt, int ttl) {
+        return new AuthenticatedSession(id, UUID.randomUUID(), UserRole.ADMIN, ttl, state, createdAt);
     }
 }

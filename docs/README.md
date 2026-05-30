@@ -17,6 +17,7 @@ Indice principal da documentacao do projeto.
 - [Module structure](spring-boot/module-structure.md): organizacao por modulos de dominio e responsabilidades.
 - [User module example](spring-boot/user-module-example.md): exemplo completo de modulo com entity, repository, service, mapper, DTOs e controller.
 - [DTO, mapper and validation](spring-boot/dto-mapper-validation.md): contratos da API, validacao e transformacao entre DTOs e entities.
+- [Annotation reference](spring-boot/annotation-reference.md): referencia pratica das annotations usadas no backend e de outras annotations uteis para Spring Boot, JPA e testes.
 - [Services and transactions](spring-boot/services-and-transactions.md): regras praticas para services, transacoes e updates.
 - [API errors](spring-boot/api-errors.md): exceptions, `ApiError` e tratamento global de erros.
 - [Testing modules](spring-boot/testing-modules.md): testes relevantes por modulo.

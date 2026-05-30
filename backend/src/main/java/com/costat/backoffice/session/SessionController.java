@@ -33,7 +33,10 @@ public class SessionController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<SessionResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<SessionResponse> login(
+            @Valid
+            @RequestBody LoginRequest request
+    ) {
         Session session = sessionService.login(request);
         SessionResponse response = sessionMapper.toResponse(session);
 
@@ -44,6 +47,7 @@ public class SessionController {
 
     @GetMapping("/session/current")
     public SessionResponse getCurrentSession(
+            // Reads the optional session token cookie.
             @CookieValue(name = SessionCookieFactory.SESSION_COOKIE_NAME, required = false) String sessionToken
     ) {
         return sessionMapper.toResponse(sessionService.getCurrentSession(sessionToken));
@@ -51,6 +55,7 @@ public class SessionController {
 
     @DeleteMapping("/session/current")
     public ResponseEntity<Void> logout(
+            // Reads the optional session token cookie.
             @CookieValue(name = SessionCookieFactory.SESSION_COOKIE_NAME, required = false) String sessionToken
     ) {
         sessionService.logout(sessionToken);

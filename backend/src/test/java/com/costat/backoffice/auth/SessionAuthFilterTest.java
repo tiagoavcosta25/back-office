@@ -1,10 +1,9 @@
 package com.costat.backoffice.auth;
 
 import com.costat.backoffice.common.exceptions.InvalidSessionException;
-import com.costat.backoffice.session.Session;
+import com.costat.backoffice.session.AuthenticatedSession;
 import com.costat.backoffice.session.SessionService;
 import com.costat.backoffice.session.SessionState;
-import com.costat.backoffice.user.User;
 import com.costat.backoffice.user.UserRole;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.Cookie;
@@ -17,6 +16,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.util.ReflectionTestUtils;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -46,11 +48,11 @@ class SessionAuthFilterTest {
         request.setCookies(new Cookie("session_token", "session-id"));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        when(sessionService.getCurrentSession("session-id")).thenReturn(newSession(UserRole.READ_ONLY));
+        when(sessionService.getAuthenticatedSession("session-id")).thenReturn(newAuthenticatedSession(UserRole.READ_ONLY));
 
         sessionAuthFilter.doFilter(request, response, filterChain);
 
-        verify(sessionService).getCurrentSession("session-id");
+        verify(sessionService).getAuthenticatedSession("session-id");
         verify(filterChain).doFilter(request, response);
     }
 
@@ -61,7 +63,7 @@ class SessionAuthFilterTest {
         request.setCookies(new Cookie("session_token", "session-id"));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        when(sessionService.getCurrentSession("session-id")).thenReturn(newSession(UserRole.READ_ONLY));
+        when(sessionService.getAuthenticatedSession("session-id")).thenReturn(newAuthenticatedSession(UserRole.READ_ONLY));
 
         sessionAuthFilter.doFilter(request, response, filterChain);
 
@@ -78,7 +80,7 @@ class SessionAuthFilterTest {
         request.setCookies(new Cookie("session_token", "session-id"));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        when(sessionService.getCurrentSession("session-id")).thenReturn(newSession(UserRole.ADMIN));
+        when(sessionService.getAuthenticatedSession("session-id")).thenReturn(newAuthenticatedSession(UserRole.ADMIN));
 
         sessionAuthFilter.doFilter(request, response, filterChain);
 
@@ -92,7 +94,7 @@ class SessionAuthFilterTest {
         request.setCookies(new Cookie("session_token", "session-id"));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        when(sessionService.getCurrentSession("session-id")).thenReturn(newSession(UserRole.READ_ONLY));
+        when(sessionService.getAuthenticatedSession("session-id")).thenReturn(newAuthenticatedSession(UserRole.READ_ONLY));
 
         sessionAuthFilter.doFilter(request, response, filterChain);
 
@@ -105,7 +107,7 @@ class SessionAuthFilterTest {
         request.setServletPath("/users");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        when(sessionService.getCurrentSession(null)).thenThrow(new InvalidSessionException("Invalid session"));
+        when(sessionService.getAuthenticatedSession(null)).thenThrow(new InvalidSessionException("Invalid session"));
 
         sessionAuthFilter.doFilter(request, response, filterChain);
 
@@ -125,7 +127,7 @@ class SessionAuthFilterTest {
         request.setCookies(new Cookie("session_token", "expired-session"));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        when(sessionService.getCurrentSession("expired-session")).thenThrow(new InvalidSessionException("Invalid session"));
+        when(sessionService.getAuthenticatedSession("expired-session")).thenThrow(new InvalidSessionException("Invalid session"));
 
         sessionAuthFilter.doFilter(request, response, filterChain);
 
@@ -153,7 +155,7 @@ class SessionAuthFilterTest {
         request.setCookies(new Cookie("session_token", "session-id"));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        when(sessionService.getCurrentSession("session-id")).thenReturn(newSession(UserRole.READ_ONLY));
+        when(sessionService.getAuthenticatedSession("session-id")).thenReturn(newAuthenticatedSession(UserRole.READ_ONLY));
 
         sessionAuthFilter.doFilter(request, response, filterChain);
 
@@ -172,7 +174,14 @@ class SessionAuthFilterTest {
         verify(filterChain).doFilter(request, response);
     }
 
-    private static Session newSession(UserRole role) {
-        return new Session(new User(role, "Alice", "alice@example.com", "hashed"), 120, SessionState.ACTIVE);
+    private static AuthenticatedSession newAuthenticatedSession(UserRole role) {
+        return new AuthenticatedSession(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                role,
+                120,
+                SessionState.ACTIVE,
+                LocalDateTime.now()
+        );
     }
 }
