@@ -1,7 +1,7 @@
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'user_type') THEN
-    CREATE TYPE user_type AS ENUM ('ADMIN', 'CLIENT');
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'user_role') THEN
+    CREATE TYPE user_role AS ENUM ('ADMIN', 'READ_ONLY');
   END IF;
 END;
 $$;
@@ -32,10 +32,18 @@ $$;
 
 CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY,
-  user_type user_type NOT NULL,
+  role user_role NOT NULL,
   name VARCHAR(255) NOT NULL,
   email VARCHAR(255) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP,
+  updated_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS clients (
+  id UUID PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE,
   created_at TIMESTAMP,
   updated_at TIMESTAMP
 );
@@ -76,15 +84,15 @@ CREATE TABLE IF NOT EXISTS products_price_history (
 
 CREATE TABLE IF NOT EXISTS orders (
   id UUID PRIMARY KEY,
-  user_id UUID NOT NULL,
+  client_id UUID NOT NULL,
   product_id UUID NOT NULL,
   price NUMERIC(10, 2) NOT NULL,
   currency VARCHAR(3) NOT NULL,
   state order_state NOT NULL,
   created_at TIMESTAMP NOT NULL,
   updated_at TIMESTAMP NOT NULL,
-  CONSTRAINT orders_user_id_fkey
-    FOREIGN KEY (user_id) REFERENCES users (id),
+  CONSTRAINT orders_client_id_fkey
+    FOREIGN KEY (client_id) REFERENCES clients (id),
   CONSTRAINT orders_product_id_fkey
     FOREIGN KEY (product_id) REFERENCES products (id)
 );
@@ -109,8 +117,8 @@ CREATE INDEX IF NOT EXISTS idx_sessions_user_id
 CREATE INDEX IF NOT EXISTS idx_products_price_history_updated_by
   ON products_price_history (updated_by);
 
-CREATE INDEX IF NOT EXISTS idx_orders_user_id
-  ON orders (user_id);
+CREATE INDEX IF NOT EXISTS idx_orders_client_id
+  ON orders (client_id);
 
 CREATE INDEX IF NOT EXISTS idx_orders_product_id
   ON orders (product_id);

@@ -2,7 +2,7 @@
 
 Table users {
   id uuid [pk]
-  user_type user_type [not null]
+  role user_role [not null]
   name varchar(255) [not null]
   email varchar(255) [unique, not null]
   password_hash varchar(255) [not null]
@@ -21,6 +21,14 @@ Table sessions {
   Indexes {
     (user_id) [name: 'idx_sessions_user_id']
   }
+}
+
+Table clients {
+  id uuid [pk]
+  name varchar(255) [not null]
+  email varchar(255) [unique, not null]
+  created_at timestamp
+  updated_at timestamp
 }
 
 Table products {
@@ -49,7 +57,7 @@ Table products_price_history {
 
 Table orders {
   id uuid [pk]
-  user_id uuid [not null]
+  client_id uuid [not null]
   product_id uuid [not null]
   price decimal(10,2) [not null]
   currency varchar(3) [not null]
@@ -58,7 +66,7 @@ Table orders {
   updated_at timestamp [not null]
 
   Indexes {
-    (user_id) [name: 'idx_orders_user_id']
+    (client_id) [name: 'idx_orders_client_id']
     (product_id) [name: 'idx_orders_product_id']
   }
 }
@@ -72,9 +80,9 @@ Table licenses {
   updated_at timestamp [not null]
 }
 
-enum user_type {
+enum user_role {
   ADMIN
-  CLIENT
+  READ_ONLY
 }
 
 enum session_state {
@@ -101,5 +109,5 @@ Ref: licenses.order_id - orders.id
 Ref: products_price_history.product_id > products.id
 Ref: products_price_history.updated_by > users.id
 
-Ref: orders.user_id > users.id
+Ref: orders.client_id > clients.id
 Ref: orders.product_id > products.id
